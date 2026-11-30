@@ -63,7 +63,7 @@
   "devDependencies": {
     "@portfolio/eslint-config": "workspace:*",
     "@portfolio/typescript-config": "workspace:*",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "eslint": "^8.57.1",
     "typescript": "^5.9.3"
