@@ -71,6 +71,7 @@ export function ListFilter({
 	// The very first apply happens on mount, when it must NOT announce: a live
 	// region that fires on page load talks over the page title.
 	const hasInteracted = useRef(false)
+	const searchRef = useRef<HTMLInputElement>(null)
 
 	/**
 	 * Apply state to the DOM and to the URL.
@@ -139,7 +140,7 @@ export function ListFilter({
 	)
 
 	/** Read the URL into state. Runs on mount and on every `popstate`. */
-	const readUrl = useCallback(() => {
+	const readUrl = useCallback((): Record<string, string[]> => {
 		const params = new URLSearchParams(window.location.search)
 		const nextQuery = searchParam ? (params.get(searchParam) ?? '') : ''
 		const nextSelected: Record<string, string[]> = {}
@@ -157,13 +158,32 @@ export function ListFilter({
 		setQuery(nextQuery)
 		setSelected(nextSelected)
 		apply(nextQuery, nextSelected)
+		return nextSelected
 	}, [apply, facets, searchParam])
 
 	useEffect(() => {
-		readUrl()
-		window.addEventListener('popstate', readUrl)
-		return () => window.removeEventListener('popstate', readUrl)
-	}, [readUrl])
+		// The search box is visible before hydration (the enhancement script
+		// reveals `data-js-only`), so a reader can type into it before React has
+		// attached `onChange`. Read what they typed BEFORE `readUrl` resets the
+		// controlled value from the URL, then apply it as their search —
+		// otherwise their input is silently discarded on a slow device.
+		const typed = searchRef.current?.value ?? ''
+		const fromUrl = readUrl()
+		const urlQuery = searchParam
+			? (new URLSearchParams(window.location.search).get(searchParam) ?? '')
+			: ''
+		if (typed !== '' && typed !== urlQuery) {
+			hasInteracted.current = true
+			setQuery(typed)
+			apply(typed, fromUrl)
+		}
+
+		const onPopState = () => {
+			readUrl()
+		}
+		window.addEventListener('popstate', onPopState)
+		return () => window.removeEventListener('popstate', onPopState)
+	}, [apply, readUrl, searchParam])
 
 	function onSearch(value: string) {
 		hasInteracted.current = true
@@ -207,6 +227,7 @@ export function ListFilter({
 					</label>
 					<input
 						id={searchId}
+						ref={searchRef}
 						type="search"
 						value={query}
 						onChange={(event) => onSearch(event.target.value)}

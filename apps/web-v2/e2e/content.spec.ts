@@ -105,6 +105,31 @@ test.describe('filtering', () => {
 		await expect(page.getByText(/of \d+ projects shown/)).toBeVisible()
 	})
 
+	test('keeps a search typed before hydration', async ({ page }) => {
+		// The box is revealed by the inline enhancement script, before React
+		// attaches `onChange`, so a reader on a slow device can type into it
+		// first. Mount used to reset the value from the URL and discard that
+		// text; WebKit in CI hit it on every slow run. Holding the chunks back
+		// makes the race deterministic instead of hoping for a slow machine.
+		let release = () => {}
+		const gate = new Promise<void>((resolve) => {
+			release = resolve
+		})
+		await page.route(/\/_next\/static\/chunks\/.*\.js$/, async (route) => {
+			await gate
+			await route.continue()
+		})
+
+		await page.goto('/projects/', { waitUntil: 'domcontentloaded' })
+		const search = page.getByLabel('Search projects')
+		await search.fill('reconciliation')
+		release()
+
+		const items = page.locator('#project-list li[data-filter-item]')
+		await expect(items.locator('visible=true')).toHaveCount(1)
+		await expect(search).toHaveValue('reconciliation')
+	})
+
 	test('puts the filter in the URL and restores it on Back', async ({
 		page,
 	}) => {

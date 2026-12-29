@@ -74,11 +74,15 @@ The app itself is unchanged — same source, same content, same configs, same
     published site, run `pnpm pages:serve` from the repository root; it uses the
     same assembler the workflow does.
 
-- **The E2E suite and Lighthouse still do not run in CI.** The deploy workflow
-  runs typecheck, both builds, `check:export`, `check:links` and the Vitest
-  suite. Playwright and `lhci` are still local-only, and `playwright.config.ts`
-  has not had a base-path pass — its specs rely on the root mount described
-  above rather than exercising the `/v2/` URLs a real visitor uses.
+- **The E2E suite and Lighthouse run on every PR** (root `.github/workflows/ci.yml`),
+  against the same `_pages/` artifact the deploy assembles. `e2e` runs Playwright
+  on chromium, webkit and mobile-chrome; `lighthouse` scores the same pages of
+  this app and `apps/web` side by side (root `lighthouserc.json`, warn-only for
+  now). Neither is in the deploy workflow yet. `playwright.config.ts` has still
+  not had a base-path pass — its specs rely on the root mount described above
+  rather than exercising the `/v2/` URLs a real visitor uses. This app's own
+  `lighthouserc.json` serves `out/` at the root, where every `/v2` asset 404s;
+  use `pnpm pages:lighthouse` from the repository root instead.
 - **Biome is still the formatter and linter here**, and the monorepo's Prettier
   and ESLint are configured to leave this directory alone.
 

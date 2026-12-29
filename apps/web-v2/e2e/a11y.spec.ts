@@ -44,6 +44,20 @@ async function setTheme(page: Page, theme: string): Promise<void> {
 	}
 
 	await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+
+	// Audit the settled theme, not the 150ms colour cross-fade. Controls with
+	// `transition-colors` interpolate between the two palettes after the switch,
+	// and WebKit runs axe fast enough to sample that midpoint and report a
+	// contrast failure no reader experiences at rest. Transitions only: a
+	// scroll-driven or infinite animation never finishes and would hang here.
+	await page.evaluate(() =>
+		Promise.all(
+			document
+				.getAnimations()
+				.filter((animation) => animation instanceof CSSTransition)
+				.map((animation) => animation.finished),
+		),
+	)
 }
 
 test.describe('accessibility', () => {
