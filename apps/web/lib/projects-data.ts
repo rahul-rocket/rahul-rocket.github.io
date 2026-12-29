@@ -484,16 +484,17 @@ export const projectsData: ProjectsData = {
       { url: screenshotPath("ever-demand", "admin"), caption: "Admin website" },
     ],
     summary:
-      "A real-time commerce platform for on-demand delivery, with separate apps for customers, merchants, carriers and admins. I moved its Angular and Ionic apps to Angular 13 and repaired what the upgrade broke.",
+      "A real-time commerce platform for on-demand delivery, with separate apps for customers, merchants, carriers and admins. I took all five of its Angular and Ionic apps to Angular 13 and got every one building and running again.",
     overview:
       "Ever Demand is an open-source platform for building an on-demand store or a multi-vendor marketplace. Customers order from a mobile app or a website, merchants handle orders on a tablet, carriers deliver with their own app, and an admin site manages all of it. Everything is written in TypeScript and updates in real time.",
     problemStatement:
-      "Five client apps share common packages with one API. When the framework underneath them falls behind, a single dependency upgrade can stop every one of them from building.",
+      "New features were on hold until the whole platform was on current versions. The dependencies had been bumped, but the code had not caught up. Five client apps and the API share common packages, so one break in the shared code stopped all of them from building.",
     solutionApproach: [
       "Worked through the build one package at a time: the shared code, the API, then the shop, carrier, merchant and admin apps.",
-      "Moved the apps to Angular 13, along with matching RxJS, Apollo Client and Ionic changes.",
-      "Replaced Underscore with Lodash across the shared code.",
-      "Followed up on runtime problems after the upgrade: product lookups by location, order loading under Mongoose 6, and forms in the admin site.",
+      "Moved all five client apps and their shared Angular package from version 12 to 13, and rebuilt the shopping website's project structure to match.",
+      "Finished the changes that Apollo Client 3, RxJS 7 and Mongoose 6 needed in the code.",
+      "Fixed what had stopped working in the apps themselves: orders, nearby products, customer filters, forms and notifications.",
+      "Cleared build warnings and removed duplicate components along the way.",
     ],
     techStack: {
       frontend: ["Angular", "Ionic", "TypeScript", "RxJS", "Nebular / ngx-admin", "Apollo Client"],
@@ -508,11 +509,11 @@ export const projectsData: ProjectsData = {
         { label: "Active", value: "Oct 2021 – Jan 2022" },
       ],
       highlights: [
-        "Angular 13 migration across the web and Ionic apps",
+        "Angular 12 to 13 upgrade for all five client apps",
         "Build repairs for the shop, carrier, merchant and admin apps",
         "Order loading fixes for Mongoose 6",
         "Location-based product and customer filters",
-        "Underscore replaced with Lodash in the shared packages",
+        "Shopping website restructured for the new Angular version",
       ],
       source: "GitHub contributor counts for ever-co/ever-demand, December 2026 (79 of 1,925).",
     },
@@ -524,7 +525,23 @@ export const projectsData: ProjectsData = {
       "Admin site for the whole platform",
       "GraphQL, REST and WebSocket APIs",
     ],
-    challenges: [],
+    challenges: [
+      {
+        challenge: "One break in shared code stopped five apps from building",
+        solution:
+          "Repaired the common packages and the API as well as each app, so shop, carrier, merchant and admin could all build against the same versions.",
+      },
+      {
+        challenge: "Order pages failed after the move to Mongoose 6",
+        solution:
+          "Corrected how a single order loads its related records, and made the admin page cope when a store, customer or carrier is missing.",
+      },
+      {
+        challenge: "Product lookups by location returned broken entries",
+        solution:
+          "Fixed the location lookup in the API and filtered empty results in the apps, so a customer sees only products that are really available near them.",
+      },
+    ],
     learnings: [],
     results: [],
     relatedProjects: ["ever-gauzy", "ever-traduora"],
@@ -555,16 +572,17 @@ export const projectsData: ProjectsData = {
       { url: screenshotPath("ever-traduora", "import"), caption: "Importing translations from a CSV file" },
     ],
     summary:
-      "A self-hosted workspace where teams manage app translations and deliver them through an API. I fixed two security problems in it and brought Angular and NestJS up to date.",
+      "A self-hosted workspace where teams manage app translations and deliver them through an API. I protected its exports against CSV injection, made unsafe settings visible, and brought Angular and NestJS up to date.",
     overview:
       "Traduora keeps an app's translations in one place. Teams import and export common formats, edit and review together, and deliver updates over the air through a REST API. Anthony Simon created it, and it moved to Ever in April 2021. My first commits followed in May.",
     problemStatement:
       "Self-hosted software lives on other people's servers, so a security hole or an outdated framework is copied to every installation. Fixes have to be safe for teams to pull in without breaking their projects.",
     solutionApproach: [
-      "Closed a critical privilege-escalation hole and added warnings for missing environment settings.",
-      "Escaped risky values in CSV exports to stop formula injection, with tests for known payloads.",
-      "Upgraded the web app from Angular 12 to 16 and the API from NestJS 8 to 10.",
-      "Corrected export tests and database migrations along the way.",
+      "Stripped the characters that make a spreadsheet run an exported cell as a formula, with tests built from known attack payloads.",
+      "Added start-up warnings for installations that still use the default signing secret, or that switch on Google sign-in without its settings.",
+      "Upgraded the API from NestJS 8 to 10, then repaired its end-to-end tests so later changes could be trusted.",
+      "Took the web app from Angular 12 to 16, and followed up with typed forms.",
+      "Returned a proper \"not found\" when a translation or language doesn't exist.",
     ],
     techStack: {
       frontend: ["Angular", "TypeScript", "NGXS", "RxJS", "Bootstrap 4"],
@@ -579,11 +597,11 @@ export const projectsData: ProjectsData = {
         { label: "Active", value: "2021 – 2024" },
       ],
       highlights: [
-        "Fix for a critical privilege-escalation vulnerability (#432)",
-        "CSV injection protection with unit tests",
+        "Warnings for the default signing secret, which risked privilege escalation (#432)",
+        "CSV injection protection, tested against real payloads",
         "Angular 12 to 16 upgrade (#423)",
-        "NestJS 8 to 10 upgrade",
-        "YAML export tests and database migration fixes",
+        "NestJS 8 to 10 upgrade, with repaired end-to-end tests (#402)",
+        "Typed Angular forms across the web app (#427)",
       ],
       source: "GitHub contributor counts for ever-co/ever-traduora, December 2026 (53 of 1,320).",
     },
@@ -594,7 +612,23 @@ export const projectsData: ProjectsData = {
       "Instant search across terms and languages",
       "Self-hosting with Docker or Kubernetes",
     ],
-    challenges: [],
+    challenges: [
+      {
+        challenge: "A translation file could carry a spreadsheet attack",
+        solution:
+          "Anyone can type a translation, and teams open the exported CSV in Excel. Exports now drop the leading characters that turn a cell into a formula, checked against payloads that try to launch programs or leak files.",
+      },
+      {
+        challenge: "Some installations never set their own secret",
+        solution:
+          "Traduora signs logins with a secret and falls back to a default that is public in its source code. The server now says so clearly when it starts, and a sample settings file shows what to fill in.",
+      },
+      {
+        challenge: "The web app was four Angular versions behind",
+        solution:
+          "Moved from version 12 to 16 in one pull request covering 34 files, with test and build settings updated to match.",
+      },
+    ],
     learnings: [],
     results: [],
     relatedProjects: ["ever-gauzy", "ever-demand"],
