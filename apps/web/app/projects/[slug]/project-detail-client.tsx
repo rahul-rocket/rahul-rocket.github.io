@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import {
   ArrowLeft,
@@ -29,136 +30,118 @@ import { Badge } from "@portfolio/ui/badge"
 import { Button } from "@portfolio/ui/button"
 import { Separator } from "@portfolio/ui/separator"
 
+import { projectImage } from "@/lib/projects-data"
 import type { Project, ProjectContribution, ProjectScreenshot, ProjectTechStack } from "@/lib/types"
 
-// Screenshot Gallery Component
-function ScreenshotGallery({ screenshots }: { screenshots: ProjectScreenshot[] }) {
+function ScreenshotGallery({ title, screenshots }: { title: string; screenshots: ProjectScreenshot[] }) {
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [isLightboxOpen, setIsLightboxOpen] = useState(false)
+  const lightboxRef = useRef<HTMLDialogElement>(null)
 
   const current = screenshots[currentIndex]
+  if (!current) return null
 
-  const nextImage = () => {
-    setCurrentIndex((prev) => (prev + 1) % screenshots.length)
-  }
-
-  const prevImage = () => {
-    setCurrentIndex((prev) => (prev - 1 + screenshots.length) % screenshots.length)
-  }
+  const hasMany = screenshots.length > 1
+  const step = (by: number) =>
+    setCurrentIndex((index) => (index + by + screenshots.length) % screenshots.length)
 
   return (
-    <>
-      {/* Main Gallery */}
-      <div className="space-y-4">
-        {/* Main Image */}
-        <div 
-          className="relative aspect-video rounded-xl overflow-hidden cursor-pointer group"
-          onClick={() => setIsLightboxOpen(true)}
+    <div className="space-y-4">
+      <div className="relative group">
+        <button
+          type="button"
+          onClick={() => lightboxRef.current?.showModal()}
+          className="block w-full aspect-16/10 rounded-xl overflow-hidden border cursor-zoom-in"
+          aria-label={`Enlarge screenshot: ${current.caption}`}
         >
-          <img
-            src={current?.url}
-            alt={current?.caption ?? ""}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          <Image
+            src={current.url}
+            alt={`${title}: ${current.caption}`}
+            width={1280}
+            height={800}
+            className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-            <span className="text-white opacity-0 group-hover:opacity-100 transition-opacity text-sm bg-black/50 px-4 py-2 rounded-full">
-              Click to enlarge
-            </span>
-          </div>
-          
-          {/* Navigation arrows */}
-          {screenshots.length > 1 && (
-            <>
-              <button
-                onClick={(e) => { e.stopPropagation(); prevImage(); }}
-                className="absolute left-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/80 hover:bg-background transition-colors"
-                aria-label="Previous image"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <button
-                onClick={(e) => { e.stopPropagation(); nextImage(); }}
-                className="absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/80 hover:bg-background transition-colors"
-                aria-label="Next image"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </>
-          )}
-        </div>
-
-        {/* Caption */}
-        <p className="text-sm text-muted-foreground text-center">
-          {current?.caption}
-        </p>
-
-        {/* Thumbnails */}
-        {screenshots.length > 1 && (
-          <div className="flex gap-2 justify-center">
-            {screenshots.map((screenshot, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentIndex(index)}
-                className={`w-20 h-14 rounded-lg overflow-hidden border-2 transition-all ${
-                  index === currentIndex 
-                    ? "border-primary" 
-                    : "border-transparent opacity-60 hover:opacity-100"
-                }`}
-              >
-                <img
-                  src={screenshot.url}
-                  alt={`Thumbnail ${index + 1}`}
-                  className="w-full h-full object-cover"
-                />
-              </button>
-            ))}
-          </div>
+        </button>
+        {hasMany && (
+          <>
+            <button
+              type="button"
+              onClick={() => step(-1)}
+              className="absolute left-4 top-1/2 -translate-y-1/2 p-2 rounded-full border bg-background/90 hover:bg-background transition-colors"
+              aria-label="Previous screenshot"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={() => step(1)}
+              className="absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-full border bg-background/90 hover:bg-background transition-colors"
+              aria-label="Next screenshot"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden />
+            </button>
+          </>
         )}
       </div>
 
-      {/* Lightbox */}
-      {isLightboxOpen && (
-        <div 
-          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
-          onClick={() => setIsLightboxOpen(false)}
-        >
-          <button
-            onClick={() => setIsLightboxOpen(false)}
-            className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white"
-            aria-label="Close lightbox"
-          >
-            <X className="h-6 w-6" />
-          </button>
-          
-          <button
-            onClick={(e) => { e.stopPropagation(); prevImage(); }}
-            className="absolute left-4 p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white"
-            aria-label="Previous image"
-          >
-            <ChevronLeft className="h-8 w-8" />
-          </button>
-          
-          <img
-            src={current?.url}
-            alt={current?.caption ?? ""}
-            className="max-w-full max-h-[85vh] object-contain rounded-lg"
-            onClick={(e) => e.stopPropagation()}
-          />
-          
-          <button
-            onClick={(e) => { e.stopPropagation(); nextImage(); }}
-            className="absolute right-4 p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white"
-            aria-label="Next image"
-          >
-            <ChevronRight className="h-8 w-8" />
-          </button>
-          
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm bg-black/50 px-4 py-2 rounded-full">
-            {currentIndex + 1} / {screenshots.length} - {current?.caption}
-          </div>
+      <p className="text-sm text-muted-foreground text-center" aria-live="polite">
+        {current.caption}
+      </p>
+
+      {hasMany && (
+        <div className="flex flex-wrap gap-2 justify-center">
+          {screenshots.map((screenshot, index) => (
+            <button
+              key={screenshot.url}
+              type="button"
+              onClick={() => setCurrentIndex(index)}
+              aria-label={`Show screenshot: ${screenshot.caption}`}
+              aria-current={index === currentIndex}
+              className={`w-24 aspect-16/10 rounded-lg overflow-hidden border-2 transition-all ${
+                index === currentIndex ? "border-primary" : "border-border opacity-60 hover:opacity-100"
+              }`}
+            >
+              <Image src={screenshot.url} alt="" width={1280} height={800} className="w-full h-full object-cover" />
+            </button>
+          ))}
         </div>
       )}
-    </>
+
+      {/* A native modal dialog: focus trapping, Escape and focus return come with it. */}
+      <dialog
+        ref={lightboxRef}
+        aria-label={`${title} screenshots`}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close()
+        }}
+        onKeyDown={(event) => {
+          if (!hasMany) return
+          if (event.key === "ArrowLeft") step(-1)
+          if (event.key === "ArrowRight") step(1)
+        }}
+        className="m-auto max-w-[min(1280px,95vw)] p-1 bg-transparent backdrop:bg-black/90"
+      >
+        <Image
+          src={current.url}
+          alt={`${title}: ${current.caption}`}
+          width={1280}
+          height={800}
+          className="w-full h-auto max-h-[85vh] object-contain rounded-lg"
+        />
+        <div className="flex items-center justify-between gap-4 mt-3 text-white text-sm">
+          <p>
+            {currentIndex + 1} / {screenshots.length}: {current.caption}
+          </p>
+          <button
+            type="button"
+            onClick={() => lightboxRef.current?.close()}
+            className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+            aria-label="Close"
+          >
+            <X className="h-5 w-5" aria-hidden />
+          </button>
+        </div>
+      </dialog>
+    </div>
   )
 }
 
@@ -211,10 +194,11 @@ function ContributionSection({ contribution }: { contribution: ProjectContributi
 
 /** Sticky sidebar: everything a skimming reader wants without scrolling. */
 function ProjectFacts({ project }: { project: Project }) {
+  const period = project.period ?? project.year
   const facts: { icon: LucideIcon; label: string; value: string }[] = [
     { icon: User, label: "Role", value: project.role },
     { icon: Briefcase, label: "Organisation", value: project.client },
-    { icon: Calendar, label: "Period", value: project.period ?? project.year },
+    ...(period ? [{ icon: Calendar, label: "Period", value: period }] : []),
   ]
 
   return (
@@ -243,7 +227,7 @@ function ProjectFacts({ project }: { project: Project }) {
                 <ArrowUpRight className="h-4 w-4 ml-auto" />
               </a>
             </Button>
-          ) : (
+          ) : project.contribution && (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <Lock className="h-4 w-4" aria-hidden />
               Private repository — happy to walk through it.
@@ -253,7 +237,7 @@ function ProjectFacts({ project }: { project: Project }) {
             <Button asChild variant="outline" className="w-full justify-start gap-2">
               <a href={project.demo} target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="h-4 w-4" />
-                Live app
+                Visit site
                 <ArrowUpRight className="h-4 w-4 ml-auto" />
               </a>
             </Button>
@@ -299,10 +283,12 @@ function RelatedProjectCard({ project }: { project: Project }) {
     <Link href={`/projects/${project.id}`} className="group block h-full">
       <Card className="h-full overflow-hidden transition-all group-hover:shadow-lg group-hover:-translate-y-1">
         <div className="aspect-video overflow-hidden">
-          <img
-            src={project.thumbnail}
+          <Image
+            src={projectImage(project)}
             alt=""
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            width={1280}
+            height={800}
+            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
           />
         </div>
         <CardContent className="p-4">
@@ -343,8 +329,15 @@ export function ProjectDetailClient({ project, relatedProjects }: ProjectDetailC
               <p className="text-xl text-muted-foreground">{project.subtitle}</p>
               <p className="text-muted-foreground leading-relaxed">{project.summary}</p>
             </div>
-            <div className="rounded-xl overflow-hidden border shadow-sm aspect-[1200/630]">
-              <img src={project.thumbnail} alt="" className="w-full h-full object-cover" />
+            <div className="rounded-xl overflow-hidden border shadow-sm aspect-16/10 bg-[#0b1120]">
+              <Image
+                src={projectImage(project)}
+                alt=""
+                width={1280}
+                height={800}
+                priority
+                className={`w-full h-full ${project.screenshots.length > 0 ? "object-cover" : "object-contain"}`}
+              />
             </div>
           </header>
 
@@ -363,12 +356,21 @@ export function ProjectDetailClient({ project, relatedProjects }: ProjectDetailC
 
               {project.contribution && <ContributionSection contribution={project.contribution} />}
 
-              <section>
-                <SectionHeading>The Problem</SectionHeading>
-                <p className="text-muted-foreground leading-relaxed border-l-4 border-warning/50 pl-4">
-                  {project.problemStatement}
-                </p>
-              </section>
+              {project.screenshots.length > 0 && (
+                <section>
+                  <SectionHeading>Screenshots</SectionHeading>
+                  <ScreenshotGallery title={project.title} screenshots={project.screenshots} />
+                </section>
+              )}
+
+              {project.problemStatement && (
+                <section>
+                  <SectionHeading>The Problem</SectionHeading>
+                  <p className="text-muted-foreground leading-relaxed border-l-4 border-warning/50 pl-4">
+                    {project.problemStatement}
+                  </p>
+                </section>
+              )}
 
               {project.solutionApproach.length > 0 && (
                 <section>
@@ -448,13 +450,6 @@ export function ProjectDetailClient({ project, relatedProjects }: ProjectDetailC
                       </Card>
                     ))}
                   </div>
-                </section>
-              )}
-
-              {project.screenshots.length > 0 && (
-                <section>
-                  <SectionHeading>Screenshots</SectionHeading>
-                  <ScreenshotGallery screenshots={project.screenshots} />
                 </section>
               )}
             </div>

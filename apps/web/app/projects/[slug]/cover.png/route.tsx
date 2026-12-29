@@ -77,7 +77,9 @@ export async function GET(
           >
             {project.category}
           </div>
-          <div style={{ display: "flex", color: COLORS.muted, fontSize: 24 }}>{project.year}</div>
+          {project.year && (
+            <div style={{ display: "flex", color: COLORS.muted, fontSize: 24 }}>{project.year}</div>
+          )}
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>

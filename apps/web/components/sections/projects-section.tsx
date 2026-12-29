@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useState, useRef } from "react"
 import {
@@ -15,6 +16,7 @@ import { Card, CardContent, CardHeader } from "@portfolio/ui/card"
 import { Badge } from "@portfolio/ui/badge"
 import { Button } from "@portfolio/ui/button"
 import { Input } from "@portfolio/ui/input"
+import { GITHUB_URL } from "@/lib/github"
 import { projectsData } from "@/lib/projects-data"
 import type { Project } from "@/lib/types"
 import { ProjectCover } from "./project-cover"
@@ -26,6 +28,10 @@ interface ProjectListing {
   description: string
   technologies: string[]
   category: string
+  /** Absent when there is no screenshot; the generated cover art stands in. */
+  image?: string
+  /** The generated 1200x630 cover, for small cards with no screenshot. */
+  cover: string
   github?: string
   demo?: string
 }
@@ -36,6 +42,8 @@ const toListing = (project: Project): ProjectListing => ({
   description: project.summary,
   technologies: [...project.techStack.frontend, ...project.techStack.backend],
   category: project.category,
+  image: project.screenshots[0]?.url,
+  cover: project.thumbnail,
   github: project.github,
   demo: project.demo,
 })
@@ -71,13 +79,23 @@ const FeaturedProjectCard = ({
       {/* Image */}
       <div className={`relative overflow-hidden ${isEven ? "" : "lg:order-2"}`}>
         <div className="aspect-video lg:aspect-auto lg:h-full relative">
-          <ProjectCover
-            title={project.title}
-            category={project.category}
-            technologies={project.technologies}
-            variant={index}
-          />
-          <div className="absolute inset-0 bg-linear-to-t from-background/90 via-background/20 to-transparent lg:bg-linear-to-r lg:from-transparent lg:via-transparent lg:to-background/90" />
+          {project.image ? (
+            <Image
+              src={project.image}
+              alt=""
+              width={1280}
+              height={800}
+              priority={index === 0}
+              className="h-full w-full object-cover object-top-left lg:absolute lg:inset-0"
+            />
+          ) : (
+            <ProjectCover
+              title={project.title}
+              category={project.category}
+              technologies={project.technologies}
+              variant={index}
+            />
+          )}
           
           {/* Overlay buttons on hover */}
           <div className="absolute inset-0 bg-primary/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-4">
@@ -85,7 +103,7 @@ const FeaturedProjectCard = ({
               <Button size="lg" variant="secondary" asChild className="gap-2">
                 <a href={project.demo} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="h-4 w-4" />
-                  Live Demo
+                  Visit site
                 </a>
               </Button>
             )}
@@ -100,7 +118,7 @@ const FeaturedProjectCard = ({
       </div>
 
       {/* Content */}
-      <div className={`p-6 lg:p-8 flex flex-col justify-center ${isEven ? "" : "lg:order-1"}`}>
+      <div className={`min-w-0 p-6 lg:p-8 flex flex-col justify-center ${isEven ? "" : "lg:order-1"}`}>
         <Badge variant="outline" className="w-fit mb-3">
           {project.category}
         </Badge>
@@ -123,11 +141,11 @@ const FeaturedProjectCard = ({
         </div>
 
         {/* Links */}
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           {project.demo && (
             <Button variant="outline" asChild className="gap-2">
               <a href={project.demo} target="_blank" rel="noopener noreferrer">
-                Live Demo
+                Visit site
                 <ArrowUpRight className="h-4 w-4" />
               </a>
             </Button>
@@ -164,16 +182,25 @@ const ProjectCard = ({
 }) => {
   return (
     <Card 
-      className={`group relative h-full hover:shadow-xl transition-all duration-500 hover:-translate-y-2 hover:border-primary/50 overflow-hidden ${
+      className={`group relative h-full hover:shadow-xl transition-all duration-500 hover:-translate-y-2 hover:border-primary/50 overflow-hidden pt-0 ${
         isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
       }`}
       style={{ transitionDelay: `${delay}ms` }}
     >
+      <div className="aspect-16/10 overflow-hidden border-b border-border bg-[#0b1120]">
+        <Image
+          src={project.image ?? project.cover}
+          alt=""
+          width={1280}
+          height={800}
+          className={`h-full w-full ${project.image ? "object-cover object-top" : "object-contain"}`}
+        />
+      </div>
       <CardHeader className="pb-3">
-        <div className="flex items-start justify-between">
-          <div className="p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-            <Folder className="h-6 w-6" />
-          </div>
+        <div className="flex items-center justify-between">
+          <Badge variant="outline" className="text-xs">
+            {project.category}
+          </Badge>
           <div className="flex gap-2">
             {project.github && (
               <a 
@@ -181,7 +208,7 @@ const ProjectCard = ({
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="relative z-10 p-2 rounded-full hover:bg-secondary transition-colors"
-                aria-label="GitHub Repository"
+                aria-label={`${project.title} on GitHub`}
               >
                 <Github className="h-5 w-5 text-muted-foreground hover:text-foreground" />
               </a>
@@ -192,7 +219,7 @@ const ProjectCard = ({
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="relative z-10 p-2 rounded-full hover:bg-secondary transition-colors"
-                aria-label="Live Demo"
+                aria-label={`Visit ${project.title}`}
               >
                 <ExternalLink className="h-5 w-5 text-muted-foreground hover:text-foreground" />
               </a>
@@ -201,9 +228,6 @@ const ProjectCard = ({
         </div>
       </CardHeader>
       <CardContent className="pt-0">
-        <Badge variant="outline" className="mb-2 text-xs">
-          {project.category}
-        </Badge>
         <h4 className="font-bold text-lg mb-2 group-hover:text-primary transition-colors">
           <Link href={`/projects/${project.id}`} className="after:absolute after:inset-0">
             {project.title}
@@ -292,7 +316,7 @@ export function ProjectsSection() {
               Featured <span className="text-gradient">Projects</span>
             </h2>
             <p className="text-muted-foreground mt-4 max-w-2xl mx-auto text-lg">
-              A collection of projects that showcase my skills and passion for building great software
+              Products I have worked on in the last few years, with what each one does and what I did on it
             </p>
           </div>
 
@@ -424,7 +448,7 @@ export function ProjectsSection() {
                   and open-source work. I'm always building something new!
                 </p>
                 <Button asChild size="lg" className="gap-2">
-                  <a href="https://github.com" target="_blank" rel="noopener noreferrer">
+                  <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
                     <Github className="h-5 w-5" />
                     View GitHub Profile
                   </a>

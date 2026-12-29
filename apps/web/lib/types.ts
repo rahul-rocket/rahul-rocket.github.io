@@ -49,7 +49,8 @@ export interface Project {
   duration?: string
   role: string
   client: string
-  year: string
+  /** Omitted when it isn't known; never guessed. */
+  year?: string
   /** Human-readable span, e.g. "2020 – 2026". Falls back to `year`. */
   period?: string
   /** Shown in the large "featured" layout on /projects. */
@@ -67,14 +68,15 @@ export interface Project {
   /** Short card blurb for listings. */
   summary: string
   overview: string
-  problemStatement: string
+  /** Omitted when there is nothing first-hand to say. */
+  problemStatement?: string
   solutionApproach: string[]
 
   techStack: ProjectTechStack
 
   contribution?: ProjectContribution
 
-  /** Every list below may be empty; the detail page hides empty sections. */
+  /** Every list here, and `solutionApproach`, may be empty; empty sections are hidden. */
   features: string[]
   challenges: ProjectChallenge[]
   learnings: string[]

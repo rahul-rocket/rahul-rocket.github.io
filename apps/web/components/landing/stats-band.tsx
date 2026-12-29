@@ -22,7 +22,7 @@ const stats = [
   {
     icon: Rocket,
     value: `${projectCount}`,
-    label: "Projects shipped end to end",
+    label: "Products worked on",
   },
   {
     icon: Code2,

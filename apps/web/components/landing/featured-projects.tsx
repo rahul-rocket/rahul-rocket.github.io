@@ -6,7 +6,7 @@ import { Card, CardContent } from "@portfolio/ui/card"
 
 import { SectionHeading } from "@/components/landing/section-heading"
 import { ImageWithSkeleton } from "@/components/optimized-image"
-import { projectsData } from "@/lib/projects-data"
+import { projectImage, projectsData } from "@/lib/projects-data"
 
 // The first three flagged projects; /projects has the rest.
 const featured = Object.entries(projectsData)
@@ -24,7 +24,7 @@ export function FeaturedProjects() {
               Recent <span className="text-gradient">projects</span>
             </>
           }
-          description="A few things I've built recently — each one has a full write-up covering the problem, the approach, and what came out of it."
+          description="Products I've worked on in the last few years. Each has a write-up covering what it does and what I did on it."
         />
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
@@ -35,7 +35,7 @@ export function FeaturedProjects() {
             >
               <Link href={`/projects/${slug}`} className="block">
                 <ImageWithSkeleton
-                  src={project.thumbnail}
+                  src={projectImage(project)}
                   alt={project.title}
                   aspectRatio="16/10"
                   className="w-full"
@@ -44,7 +44,7 @@ export function FeaturedProjects() {
               <CardContent className="p-6 space-y-3">
                 <div className="flex items-center gap-2 flex-wrap">
                   <Badge variant="secondary">{project.category}</Badge>
-                  <Badge variant="outline">{project.year}</Badge>
+                  {project.year && <Badge variant="outline">{project.year}</Badge>}
                 </div>
                 <h3 className="text-xl font-bold group-hover:text-primary transition-colors">
                   <Link href={`/projects/${slug}`}>{project.title}</Link>
