@@ -137,6 +137,18 @@
 		transition-duration: 0.01ms !important;
 		scroll-behavior: auto !important;
 	}
+
+	/* The backstop's one carve-out: scroll-DRIVEN animations (motion.css, the
+	   rail and back-to-top). They report position, not motion, and are kept
+	   under reduced motion (ANIMATION_GUIDELINES §3). Chromium ignores a time
+	   duration on a scroll timeline; WebKit does not, and 0.01ms froze the rail
+	   at 0 — false information. `auto` restores "span the scroll range". */
+	@supports (animation-timeline: scroll()) {
+		.u-scroll-progress,
+		.u-back-to-top {
+			animation-duration: auto !important;
+		}
+	}
 }
 
 /* Focus ring — DESIGN_SYSTEM §9. Never removed, never eased. */

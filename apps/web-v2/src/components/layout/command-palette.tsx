@@ -172,6 +172,7 @@ export function CommandPalette({ commands }: { commands: readonly Command[] }) {
 				// accessible name — and it matches the visible word at the widths where
 				// there is one (WCAG 2.5.3, Label in Name).
 				aria-label="Search"
+				aria-keyshortcuts="Control+K Meta+K"
 				data-js-only
 				data-testid="palette-trigger"
 				className="flex min-h-10 items-center gap-2 rounded-full border border-border-strong bg-surface px-3 py-2 text-sm text-text-muted transition-colors duration-fast hover:border-accent-muted hover:bg-surface-hover hover:text-text lg:min-w-56 lg:justify-between"
@@ -197,9 +198,15 @@ export function CommandPalette({ commands }: { commands: readonly Command[] }) {
 					*/}
 					<span className="hidden lg:inline">Search</span>
 				</span>
-				<kbd className="hidden rounded-sm border border-border bg-bg-subtle px-1.5 py-0.5 font-mono text-text-muted text-xs lg:inline">
-					⌘K
-				</kbd>
+				{/* The badge is a hint, not part of the label, so its glyphs are
+				    generated content with empty alt text (globals.css): WCAG 2.5.3
+				    compares the name with the visible label, and "Search ⌘K" as a name
+				    reads "place of interest sign K" on Windows. The shortcut reaches
+				    assistive technology through `aria-keyshortcuts` instead. */}
+				<kbd
+					data-shortcut="⌘K"
+					className="hidden rounded-sm border border-border bg-bg-subtle px-1.5 py-0.5 font-mono text-text-muted text-xs lg:inline"
+				/>
 			</button>
 
 			{/* No `useKeyWithClickEvents` suppression here, unlike the mobile sheet:

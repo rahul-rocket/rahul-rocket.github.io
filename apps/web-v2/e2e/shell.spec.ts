@@ -46,8 +46,8 @@ async function scrollToBottom(page: import('@playwright/test').Page) {
 		const max = document.documentElement.scrollHeight - window.innerHeight
 		return Math.abs(window.scrollY - max) <= 2
 	})
-	// One more frame for the scroll timeline to sample the new position.
-	await page.waitForTimeout(100)
+	// No fixed wait for the timeline here: WebKit samples a scroll timeline a
+	// variable number of frames late, so callers poll the rail instead.
 }
 
 test.describe('scroll progress rail', () => {
@@ -68,7 +68,7 @@ test.describe('scroll progress rail', () => {
 
 		expect(await railScale(page)).toBeCloseTo(0, 1)
 		await scrollToBottom(page)
-		expect(await railScale(page)).toBeCloseTo(1, 1)
+		await expect.poll(() => railScale(page)).toBeCloseTo(1, 1)
 	})
 
 	test('still reports the truth under reduced motion', async ({ browser }) => {
@@ -85,7 +85,7 @@ test.describe('scroll progress rail', () => {
 		if (await supportsScrollTimeline(page)) {
 			expect(await railScale(page)).toBeCloseTo(0, 1)
 			await scrollToBottom(page)
-			expect(await railScale(page)).toBeCloseTo(1, 1)
+			await expect.poll(() => railScale(page)).toBeCloseTo(1, 1)
 		} else {
 			await expect(page.getByTestId('scroll-progress')).toBeHidden()
 		}
@@ -149,7 +149,7 @@ test.describe('breadcrumb', () => {
 		// and not on top-level ones.
 		await expect(trail.getByRole('link', { name: 'Writing' })).toHaveAttribute(
 			'href',
-			'/blog/',
+			'/v2/blog/',
 		)
 
 		// The terminus is `aria-current="page"` and is NOT a link. A trail that

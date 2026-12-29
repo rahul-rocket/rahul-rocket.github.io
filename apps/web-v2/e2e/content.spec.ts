@@ -96,7 +96,7 @@ test.describe('filtering', () => {
 		const total = await items.count()
 		expect(total).toBeGreaterThan(1)
 
-		await page.getByLabel('Search projects').fill('reconciliation')
+		await page.getByLabel('Search projects').fill('kidzorides')
 
 		// `hidden`, not a class: it removes the entry from the accessibility tree
 		// as well as from the layout, and no stylesheet can override it.
@@ -105,13 +105,38 @@ test.describe('filtering', () => {
 		await expect(page.getByText(/of \d+ projects shown/)).toBeVisible()
 	})
 
+	test('keeps a search typed before hydration', async ({ page }) => {
+		// The box is revealed by the inline enhancement script, before React
+		// attaches `onChange`, so a reader on a slow device can type into it
+		// first. Mount used to reset the value from the URL and discard that
+		// text; WebKit in CI hit it on every slow run. Holding the chunks back
+		// makes the race deterministic instead of hoping for a slow machine.
+		let release = () => {}
+		const gate = new Promise<void>((resolve) => {
+			release = resolve
+		})
+		await page.route(/\/_next\/static\/chunks\/.*\.js$/, async (route) => {
+			await gate
+			await route.continue()
+		})
+
+		await page.goto('/projects/', { waitUntil: 'domcontentloaded' })
+		const search = page.getByLabel('Search projects')
+		await search.fill('kidzorides')
+		release()
+
+		const items = page.locator('#project-list li[data-filter-item]')
+		await expect(items.locator('visible=true')).toHaveCount(1)
+		await expect(search).toHaveValue('kidzorides')
+	})
+
 	test('puts the filter in the URL and restores it on Back', async ({
 		page,
 	}) => {
 		await page.goto('/projects/')
-		await page.getByLabel('Search projects').fill('reconciliation')
+		await page.getByLabel('Search projects').fill('kidzorides')
 
-		await expect(page).toHaveURL(/\?q=reconciliation/)
+		await expect(page).toHaveURL(/\?q=kidzorides/)
 
 		// A-04's acceptance criterion, and the half most implementations skip: a
 		// filter that reads the URL on mount but never listens for `popstate`

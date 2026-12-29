@@ -100,24 +100,27 @@ export function ThemeToggle() {
 			data-testid="theme-toggle"
 			className="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm text-text-muted hover:bg-surface-hover hover:text-text"
 		>
-			{/* Both labels always render; CSS shows one. The emoji is decorative and
-			    hidden from assistive tech — the text beside it is the real label, so
-			    nothing depends on colour or on an icon font loading.
+			{/* Only the emoji depends on the theme: both render and CSS shows one,
+			    so the active theme is visible before React runs. It is decorative and
+			    hidden from assistive tech, which gets the state from `aria-pressed`.
 
-			    The WORD is dropped below `sm`, not the label. Three controls plus the
-			    wordmark do not fit a 320px header, and the emoji alone still says
-			    which theme is active. Nothing is lost to assistive technology: the
-			    accessible name is `aria-label` on the button and does not change with
-			    the viewport. This is a media query, not a state change, so it still
-			    cannot mutate after hydration — the LCP argument above holds. */}
-			<span data-theme-label="dark">
-				<span aria-hidden="true">🌙</span>
-				<span className="hidden sm:inline"> Dark</span>
+			    The visible WORD never changes, and it is "Theme" because it must be
+			    part of the accessible name (WCAG 2.5.3, Label in Name). It used to
+			    read "Dark" or "Light": in the light theme a voice-control user saying
+			    "click Light" named a control whose name is "Dark theme", and axe
+			    4.14 reports exactly that. A constant word is also one fewer thing
+			    that could change after hydration — the LCP argument above holds.
+
+			    The word is dropped below `sm`. Three controls plus the wordmark do not
+			    fit a 320px header, and the emoji alone still says which theme is
+			    active; the accessible name does not change with the viewport. */}
+			<span data-theme-label="dark" aria-hidden="true">
+				🌙
 			</span>
-			<span data-theme-label="light">
-				<span aria-hidden="true">☀️</span>
-				<span className="hidden sm:inline"> Light</span>
+			<span data-theme-label="light" aria-hidden="true">
+				☀️
 			</span>
+			<span className="hidden sm:inline">Theme</span>
 		</button>
 	)
 }

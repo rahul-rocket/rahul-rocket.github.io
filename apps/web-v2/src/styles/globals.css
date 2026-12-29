@@ -271,6 +271,22 @@
 	}
 
 	/*
+	 * A keyboard-shortcut badge drawn as generated content. The `/ ""` alt text
+	 * keeps the glyphs out of the accessible name, so the control's name can stay
+	 * its label (WCAG 2.5.3). A browser without alt-text support skips the
+	 * `@supports` block: the badge still shows, and is merely read aloud.
+	 */
+	kbd[data-shortcut]::after {
+		content: attr(data-shortcut);
+	}
+
+	@supports (content: "x" / "") {
+		kbd[data-shortcut]::after {
+			content: attr(data-shortcut) / "";
+		}
+	}
+
+	/*
 	 * Controls that only mean something once JavaScript has run — today, the
 	 * mobile sheet trigger, whose entire behaviour is `dialog.showModal()`.
 	 * Shipping it unconditionally would put a button in the tab order that does
