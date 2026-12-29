@@ -92,7 +92,10 @@ jobs:
     # V2's Playwright suite, against the real static export (playwright.config.ts
     # serves out/ via serve-preview.mjs, never `next dev`).
     needs: checks
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: Playwright installs browsers only on the OS
+    # releases its version supports, and 1.56 has no build for the 26.04 image
+    # ubuntu-latest moved to. Move this with the Playwright version.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
 
