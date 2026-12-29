@@ -38,7 +38,7 @@ The app itself is unchanged — same source, same content, same configs, same
   machine-enforced — follow them by hand. The looser root `.npmrc` also means
   peer-dependency conflicts no longer fail the install.
 - **This app now deploys, and it deploys to a SUBDIRECTORY.** The monorepo root
-  has `.github/workflows/deploy-pages.yml`: every push to `develop` builds both
+  has `.github/workflows/deploy-pages.yml`: every push to `master` builds both
   apps and publishes one Pages artifact with `apps/web` at the apex and this app
   under **`/v2/`**. `basePath` is `/v2`, `site.url` is
   `https://rahul-rocket.github.io/v2`, and `site.basePath` carries the prefix on

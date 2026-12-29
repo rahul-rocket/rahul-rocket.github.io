@@ -24,9 +24,10 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [develop]
+    branches: [master]
   # Manual runs, for re-publishing an unchanged tree (a reverted repository
-  # setting, an expired deployment) without an empty commit.
+  # setting, an expired deployment) without an empty commit. A run dispatched
+  # from any branch but master builds and gates, but does not deploy.
   workflow_dispatch:
 
 permissions:
@@ -143,6 +144,9 @@ jobs:
     # app fails to build" requirement: this job cannot start unless every step
     # above succeeded.
     needs: build
+    # The push trigger is already limited to master; this covers
+    # workflow_dispatch, which can be run from any branch.
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
