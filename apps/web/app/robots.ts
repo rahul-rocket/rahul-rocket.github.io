@@ -7,14 +7,7 @@ import { site } from "@/lib/site"
  */
 export const dynamic = "force-static"
 
-/**
- * Emitted as a static robots.txt at the root of the export.
- *
- * `/v2` is deliberately NOT disallowed: it is a second application published
- * from this same repository (`apps/web-v2`) and it ships its own robots.txt at
- * /v2/robots.txt. A rule here would override that one for the whole subtree,
- * because a crawler reads only the robots.txt at the origin root.
- */
+/** Emitted as a static robots.txt at the root of the export. */
 export default function robots() {
   const baseUrl = site.url
 

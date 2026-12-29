@@ -14,7 +14,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* V2's spectrum, for decorative gradients and glows only. */
+  /* The spectrum, for decorative gradients and glows only. */
   --color-spectrum-1: var(--spectrum-1);
   --color-spectrum-2: var(--spectrum-2);
   --color-spectrum-3: var(--spectrum-3);
@@ -140,7 +140,6 @@
 
 @layer base {
   :root {
-    /* Roles mirror apps/web-v2/src/styles/themes.css [data-theme="light"]. */
     --background: var(--ink-50);
     --foreground: var(--ink-950);
     --card: oklch(100% 0 0);
@@ -182,7 +181,6 @@
   }
 
   .dark {
-    /* Roles mirror apps/web-v2/src/styles/themes.css :root (dark). */
     --background: var(--ink-1000);
     --foreground: var(--ink-50);
     --card: var(--ink-900);

@@ -1,5 +1,5 @@
 /**
- * Contact form mailer for https://rahul-rocket.github.io (both apps).
+ * Contact form mailer for https://rahul-rocket.github.io.
  *
  * GitHub Pages cannot run code, so the forms POST here: a Google Apps Script web
  * app that emails the message to its owner with the owner's own Google account.

@@ -1,10 +1,10 @@
 # Contact form mailer
 
-GitHub Pages cannot send email, so both contact forms POST to a Google Apps Script web
+GitHub Pages cannot send email, so the contact form POSTs to a Google Apps Script web
 app that emails the owner from their own Google account. No SMTP password is involved.
 
 ```
-form (apps/web, apps/web-v2) --POST--> Apps Script web app --MailApp--> owner's inbox
+form (apps/web) --POST--> Apps Script web app --MailApp--> owner's inbox
 ```
 
 | Piece | Where |
@@ -13,7 +13,7 @@ form (apps/web, apps/web-v2) --POST--> Apps Script web app --MailApp--> owner's 
 | Its tests | `pnpm contact-mailer:test` |
 | Its public URL | `NEXT_PUBLIC_CONTACT_ENDPOINT` in `.github/workflows/deploy-pages.yml` |
 
-With that variable empty, both forms open the visitor's mail app with the message filled in.
+With that variable empty, the form opens the visitor's mail app with the message filled in.
 
 ## Set up
 

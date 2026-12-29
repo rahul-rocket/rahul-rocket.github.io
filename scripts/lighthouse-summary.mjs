@@ -1,11 +1,9 @@
 #!/usr/bin/env node
 
 /*
- * Summarise .lighthouseci/ as one V1-vs-V2 table.
+ * Summarise .lighthouseci/ as one table, a row per page.
  *
- * lighthouserc.json audits the same pages of both apps, served together from
- * _pages/ exactly as Pages serves them, so the numbers are comparable. This
- * reduces the per-run reports to the median per URL and prints a Markdown
+ * lighthouserc.json audits apps/web's static export. This reduces the per-run reports to the median per URL and prints a Markdown
  * table — to stdout, and to the Actions job summary when GITHUB_STEP_SUMMARY
  * is set. It reports; it never fails the build (lhci's assertions do that).
  *
@@ -35,7 +33,7 @@ const byPath = new Map()
 for (const file of readdirSync(dir)) {
   if (!file.endsWith(".report.json")) continue
   const report = JSON.parse(readFileSync(join(dir, file), "utf8"))
-  // lhci serves _pages/ on a random port; the path is the stable key.
+  // lhci serves the export on a random port; the path is the stable key.
   const path = new URL(report.requestedUrl).pathname
   byPath.set(path, [...(byPath.get(path) ?? []), report])
 }
@@ -47,7 +45,6 @@ if (byPath.size === 0) {
 
 const header = [
   "Page",
-  "App",
   ...CATEGORIES.map((c) => c.replace("best-practices", "BP")),
   ...METRICS.map(([, label]) => label),
 ]
@@ -55,7 +52,6 @@ const rows = [...byPath.entries()]
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([path, reports]) => [
     `\`${path}\``,
-    path.startsWith("/v2/") ? "V2" : "V1",
     ...CATEGORIES.map((id) =>
       String(Math.round(median(reports.map((r) => r.categories[id]?.score ?? 0)) * 100))
     ),
@@ -65,7 +61,7 @@ const rows = [...byPath.entries()]
   ])
 
 const table = [
-  `### Lighthouse — V1 vs V2 (median of ${Math.max(...[...byPath.values()].map((r) => r.length))} runs, simulated mobile)`,
+  `### Lighthouse (median of ${Math.max(...[...byPath.values()].map((r) => r.length))} runs, simulated mobile)`,
   "",
   `| ${header.join(" | ")} |`,
   `| ${header.map(() => "---").join(" | ")} |`,

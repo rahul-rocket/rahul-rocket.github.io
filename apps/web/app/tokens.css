@@ -1,19 +1,13 @@
 /*
- * DESIGN TOKENS — primitive layer, mirrored from apps/web-v2.
- *
- * Source of truth: apps/web-v2/src/styles/tokens.css (primitives) and
- * apps/web-v2/src/styles/themes.css (role assignments). The two apps share no
- * packages by design, so the values are copied rather than imported. When a
- * primitive changes in V2, change it here in the same commit, or the two
- * halves of the site drift apart.
+ * DESIGN TOKENS — primitive layer. The source of truth for the palette.
  *
  * Only primitives live here. globals.css assigns them to shadcn's semantic
  * roles (--background, --primary, ...) per theme, which is the vocabulary
  * @portfolio/ui consumes.
  *
- * Named `--ui-*`/`--ink-*` for the same reason as V2: anything in a Tailwind
- * owned namespace (--color-*, --font-*, --radius-*) would resolve to itself
- * once bridged through `@theme inline`.
+ * Named `--ui-*`/`--ink-*` because anything in a Tailwind-owned namespace
+ * (--color-*, --font-*, --radius-*) would resolve to itself once bridged
+ * through `@theme inline`.
  */
 
 :root {
@@ -62,7 +56,7 @@
     'Berkeley Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo,
     monospace;
 
-  /* V2's card radius (`--ui-radius-md`). shadcn derives sm/lg from it. */
+  /* The card radius. shadcn derives sm/lg from it. */
   --ui-radius: 10px;
 
   --ui-ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);

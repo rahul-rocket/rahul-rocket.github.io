@@ -9,10 +9,6 @@ import { GITHUB_URL } from "@/lib/github"
  * facts were typed into the layout, the home page and `seo-utils.ts`, and they
  * had drifted: two unlinked `Person` nodes, two different skill lists, and a
  * fallback URL on a domain this site does not own.
- *
- * The values match `apps/web-v2/src/config/site.ts`. The two apps share no
- * code, so this is a copy, but it is ONE copy per app: a crawler or an LLM that
- * reads both `/` and `/v2/` must not be told two different names.
  */
 export const site = {
   name: "Rahul Rocket",

@@ -2,7 +2,7 @@
  * @type {import('next').NextConfig}
  *
  * This app is published to the APEX of the user Pages site
- * (https://rahul-rocket.github.io/), with `apps/web-v2` under /v2. GitHub Pages
+ * (https://rahul-rocket.github.io/). GitHub Pages
  * serves files and nothing else, which is why the server-only options this
  * config used to carry are gone rather than merely inert — see the notes below.
  */
@@ -17,8 +17,7 @@ const nextConfig = {
   // a page that renders with no styling at all rather than as a 404.
   trailingSlash: true,
 
-  // basePath is empty because this app owns the apex. `apps/web-v2` is the one
-  // that carries '/v2'.
+  // basePath is empty because this app owns the apex.
   basePath: '',
 
   // Enable React strict mode for better development experience
