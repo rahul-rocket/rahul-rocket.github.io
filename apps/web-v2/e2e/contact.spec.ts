@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
  * docs/WEBSITE_STRUCTURE.md §4.12.
  *
  * THE PAGE HAS TWO SHAPES AND BOTH ARE CORRECT. With an endpoint configured
- * (`contactFormEndpoints()`, FormSubmit), the form POSTs to it. With it empty, the same form is a
+ * (`contactFormEndpoints()`), the form POSTs to it. With it empty, the same form is a
  * composer: it validates identically and hands the finished message to the
  * reader's own mail client, so nothing typed here can go nowhere. Either way
  * the pre-filled `mailto:` is on the page beside it.
