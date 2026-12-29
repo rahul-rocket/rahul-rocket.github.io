@@ -1,0 +1,114 @@
+# Publish apps/web to GitHub Pages at https://rahul-rocket.github.io/.
+#
+# FAILURE BEHAVIOUR. Nothing is published unless the build and every gate pass.
+# `build` and `deploy` are separate jobs joined by `needs:`, so a failure anywhere
+# in `build` means `deploy` never starts and the live site keeps serving the
+# previous successful deployment. There is no partial publish: the artifact is
+# uploaded as one unit at the end of `build`.
+#
+# THE PAGES SOURCE SETTING IS MANUAL AND THIS WORKFLOW CANNOT SET IT.
+# Settings → Pages → Build and deployment → Source must be "GitHub Actions". If
+# it is set to a branch instead, this workflow reports success and the live site
+# never changes: Pages keeps serving whatever the branch source last built.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  # Manual runs, for re-publishing an unchanged tree (a reverted repository
+  # setting, an expired deployment) without an empty commit. A run dispatched
+  # from any branch but master builds and gates, but does not deploy.
+  workflow_dispatch:
+
+permissions:
+  # Read the repository.
+  contents: read
+  # Upload to and deploy from the Pages service. Both are required by
+  # actions/deploy-pages; `id-token: write` is how it proves to Pages that the
+  # artifact came from this workflow run.
+  pages: write
+  id-token: write
+
+# One deployment at a time. `cancel-in-progress: false` is deliberate: cancelling
+# a half-finished Pages deployment can leave the site serving a partially
+# swapped tree, and a queued run is cheap by comparison.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+# Read by the build. The Apps Script web app that emails contact form messages
+# (scripts/contact-mailer/README.md). It is public by design, so it is a literal
+# here and not a secret. Empty means the form opens the visitor's mail client
+# with the message filled in instead.
+env:
+  NEXT_PUBLIC_CONTACT_ENDPOINT: ""
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install pnpm
+        # Before setup-node, so that `cache: pnpm` below can find the pnpm store.
+        # The version is pinned to `packageManager` in the root package.json;
+        # a mismatch produces a different lockfile resolution than local installs.
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.0
+
+      - uses: actions/setup-node@v7
+        with:
+          # Kept in step with ci.yml, so a PR that passes there builds here.
+          node-version: 22.12.0
+          cache: pnpm
+
+      - name: Install dependencies
+        # --frozen-lockfile fails rather than silently updating pnpm-lock.yaml,
+        # so a dependency change has to be committed to take effect here.
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        # Cheap, and it runs before either build so a type error is reported as a
+        # type error rather than as a build failure deep in a Next log.
+        run: pnpm check-types
+
+      - name: Build (apps/web)
+        # Targeted: --filter builds this package and its workspace dependencies
+        # (@portfolio/ui) and nothing else.
+        run: pnpm web:build
+        env:
+          # With DATABASE_URL unset, /blog falls back to the seeded posts in
+          # apps/web/lib/posts.ts and the build still succeeds. Set the secret to
+          # bake real posts into the export instead. The read happens ONCE, here —
+          # publishing a post is a deploy, not a database write.
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NEXT_PUBLIC_BASE_URL: https://rahul-rocket.github.io
+          # The landing page's contribution graph comes from GitHub's GraphQL
+          # API, which always requires a token. Unset means the section renders
+          # the profile without the heatmap rather than failing the build — see
+          # apps/web/lib/github.ts. If the job token turns out not to carry
+          # contribution data, swap in a PAT with read:user.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/web/out
+
+  deploy:
+    # Gate. `needs: build` is the whole of the "deployment is blocked if the
+    # build fails" requirement: this job cannot start unless every step
+    # above succeeded.
+    needs: build
+    # The push trigger is already limited to master; this covers
+    # workflow_dispatch, which can be run from any branch.
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

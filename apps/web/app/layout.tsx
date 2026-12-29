@@ -5,16 +5,22 @@ import './globals.css'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
+import { JsonLdScript } from '@/components/json-ld'
+import { getPublishedPosts } from '@/lib/posts'
+import type { SearchItem } from '@/lib/search-index'
+import { site } from '@/lib/site'
+import { graph, personSchema, websiteSchema } from '@/lib/structured-data'
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://rahul.dev"
+const baseUrl = site.url
+const defaultTitle = `${site.name} | ${site.role}`
 
 export const metadata: Metadata = {
   // Basic metadata
   title: {
-    default: "Rahul | Software Developer - Ahmedabad, India",
-    template: "%s | Rahul - Software Developer",
+    default: defaultTitle,
+    template: `%s | ${site.name}`,
   },
-  description: "Professional Software Developer based in Ahmedabad, India. Specializing in React, Next.js, TypeScript, Node.js, and modern web technologies. View my projects, skills, and experience.",
+  description: site.description,
   keywords: [
     "software developer",
     "web developer",
@@ -28,49 +34,49 @@ export const metadata: Metadata = {
     "backend developer",
     "Ahmedabad",
     "India",
-    "Rahul",
+    site.name,
     "portfolio",
     "freelance developer",
   ],
-  authors: [{ name: "Rahul", url: baseUrl }],
-  creator: "Rahul",
-  publisher: "Rahul",
-  
+  authors: [{ name: site.name, url: baseUrl }],
+  creator: site.name,
+  publisher: site.name,
+
   // Canonical URL
   metadataBase: new URL(baseUrl),
   alternates: {
     canonical: "/",
   },
-  
+
   // Open Graph
   openGraph: {
     type: "website",
     locale: "en_IN",
     url: baseUrl,
-    siteName: "Rahul - Software Developer",
-    title: "Rahul | Software Developer - Ahmedabad, India",
-    description: "Professional Software Developer based in Ahmedabad, India. Specializing in React, Next.js, Node.js, and modern web technologies.",
+    siteName: site.name,
+    title: defaultTitle,
+    description: site.description,
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Rahul - Software Developer Portfolio",
+        alt: `${site.name} -- ${site.role}`,
         type: "image/png",
       },
     ],
   },
-  
+
   // Twitter Card
   twitter: {
     card: "summary_large_image",
-    title: "Rahul | Software Developer - Ahmedabad, India",
-    description: "Professional Software Developer based in Ahmedabad, India. Specializing in React, Next.js, Node.js, and modern web technologies.",
+    title: defaultTitle,
+    description: site.description,
     images: ["/og-image.png"],
-    creator: "@rahul",
-    site: "@rahul",
+    creator: site.xHandle,
+    site: site.xHandle,
   },
-  
+
   // Robots
   robots: {
     index: true,
@@ -84,7 +90,7 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  
+
   // Icons
   icons: {
     icon: [
@@ -94,25 +100,12 @@ export const metadata: Metadata = {
     apple: [
       { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     ],
-    other: [
-      { rel: "mask-icon", url: "/safari-pinned-tab.svg", color: "#7c3aed" },
-    ],
   },
-  
-  // Verification
-  verification: {
-    google: "google-site-verification-code",
-    yandex: "yandex-verification-code",
-    // Next has no first-class `bing` key; it goes through `other` as a raw meta tag.
-    other: {
-      "msvalidate.01": "bing-verification-code",
-    },
-  },
-  
+
   // App-specific
-  applicationName: "Rahul - Software Developer",
+  applicationName: site.name,
   category: "technology",
-  
+
   // Other
   other: {
     "msapplication-TileColor": "#7c3aed",
@@ -132,43 +125,16 @@ export const viewport: Viewport = {
   colorScheme: "dark light",
 }
 
-// JSON-LD Structured Data
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Rahul",
-  url: baseUrl,
-  image: `${baseUrl}/profile.jpg`,
-  sameAs: [
-    "https://github.com/rahul",
-    "https://linkedin.com/in/rahul",
-    "https://twitter.com/rahul",
-  ],
-  jobTitle: "Software Developer",
-  worksFor: {
-    "@type": "Organization",
-    name: "Freelance / RapidTech Plus",
-  },
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Ahmedabad",
-    addressRegion: "Gujarat",
-    addressCountry: "India",
-  },
-  email: "rahul@rapidtechplus.com",
-  telephone: "+91-8264110143",
-  knowsAbout: [
-    "React",
-    "Next.js",
-    "TypeScript",
-    "Node.js",
-    "JavaScript",
-    "Web Development",
-    "Full-Stack Development",
-  ],
-}
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Posts feed the command palette's Blog group. Same build-time-only read as
+  // /blog -- see the note there.
+  const postItems: SearchItem[] = (await getPublishedPosts()).map((post) => ({
+    href: `/blog/${post.slug}`,
+    label: post.title,
+    description: post.excerpt,
+    keywords: post.tags,
+  }))
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -176,16 +142,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://images.unsplash.com" />
-        
+
         {/* DNS Prefetch */}
         <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
-        
+
         {/* JSON-LD Structured Data */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        {/* Person + WebSite on every page; pages reference them by @id. */}
+        <JsonLdScript data={graph(personSchema(), websiteSchema())} />
       </head>
       <body className="min-h-screen antialiased">
         <ThemeProvider
@@ -201,13 +165,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           >
             Skip to main content
           </a>
-          
+
           <div className="relative flex min-h-screen flex-col">
-            <Navbar />
+            <div className="no-print"><Navbar posts={postItems} /></div>
             <main id="main-content" className="flex-1" role="main">
               {children}
             </main>
-            <Footer />
+            <div className="no-print"><Footer /></div>
           </div>
         </ThemeProvider>
       </body>

@@ -1,0 +1,117 @@
+# Pull-request checks.
+#
+# deploy-pages.yml only runs on push to master, and it publishes. Without this
+# workflow the first automated check of any change is the production deploy.
+# This runs the same gates as that workflow's `build` job (plus lint) on every
+# PR into develop, and never deploys: it has read-only permissions and no
+# upload or Pages steps.
+#
+# Keep the setup steps (pnpm and Node versions, frozen install) in step with
+# deploy-pages.yml, or a PR can pass here and still fail the deploy.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to the same PR supersedes the run in progress. Safe here, unlike
+# in the deploy workflow: nothing is published.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install pnpm
+        # Pinned to `packageManager` in the root package.json, as in deploy-pages.yml.
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.0
+
+      - uses: actions/setup-node@v7
+        with:
+          # Must match deploy-pages.yml.
+          node-version: 22.12.0
+          cache: pnpm
+
+      - name: Install dependencies
+        # Fails a PR that changes package.json without updating pnpm-lock.yaml,
+        # which is exactly what the deploy would fail on.
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm check-types
+
+      - name: Lint
+        # ESLint in apps/web and packages/*.
+        run: pnpm lint
+
+      - name: Test the contact form mailer
+        # Deployed by hand to Google Apps Script, so this is its only gate.
+        run: pnpm contact-mailer:test
+
+      - name: Build V1 (apps/web)
+        # No secrets on PRs: /blog falls back to the seeded posts, the contact
+        # form to mailto:, and the contribution graph is omitted. All three are
+        # supported build modes, so this still proves the export builds.
+        run: pnpm web:build
+        env:
+          NEXT_PUBLIC_BASE_URL: https://rahul-rocket.github.io
+
+      - name: Hand the export to the Lighthouse job
+        # Built once here; Lighthouse audits exactly these bytes rather than
+        # rebuilding (and possibly drifting).
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-out
+          path: apps/web/out/
+          retention-days: 3
+
+  lighthouse:
+    # Audits the main pages of the static export. Assertions are warnings for
+    # now: this job measures; it does not yet gate a merge.
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.12.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: web-out
+          path: apps/web/out/
+
+      - name: Run Lighthouse
+        run: pnpm web:lighthouse
+
+      - name: Write the results table to the job summary
+        if: ${{ !cancelled() }}
+        run: node scripts/lighthouse-summary.mjs
+
+      - name: Upload Lighthouse reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          retention-days: 7

@@ -2,12 +2,20 @@
 
 # IDE and editors
 .idea/
+
 # Share the agreed workspace settings; ignore everything else under .vscode/
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
 !.vscode/launch.json
 !.vscode/tasks.json
+
+# Same split for Claude Code: launch.json defines the dev and preview servers
+# and is shared; everything else there is per-machine --
+# settings.local.json holds one developer's permission grants, and the rest is
+# session state.
+.claude/*
+!.claude/launch.json
 
 # Dependencies
 node_modules/
@@ -92,3 +100,4 @@ agenthub/agents/youtube/db
 android-sdk/ node_modules/@next/swc-linux-arm64-gnu/next-swc.linux-arm64-gnu.node
 node_modules/@next/swc-linux-arm64-musl/next-swc.linux-arm64-musl.node
 node_modules/@next/swc-linux-arm64-gnu/next-swc.linux-arm64-gnu.node
+/.lighthouseci/

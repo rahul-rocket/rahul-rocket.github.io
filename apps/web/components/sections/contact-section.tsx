@@ -1,35 +1,37 @@
 "use client"
 
 import { useState } from "react"
-import { 
-  Mail, 
-  MapPin, 
-  Phone, 
-  Send, 
-  Loader2, 
+import { CONTACT_ENDPOINT, sendToRelay } from "@/lib/contact-relay"
+import { site } from "@/lib/site"
+import {
+  Mail,
+  MapPin,
+  Phone,
+  Send,
+  Loader2,
   CheckCircle2,
   AlertCircle,
-  Github,
-  Linkedin,
-  Twitter,
   MessageSquare,
   Clock,
-  Globe
+  Globe,
 } from "lucide-react"
+import { Github, Linkedin, Twitter } from "@/components/brand-icons"
 import { Card, CardContent, CardHeader, CardTitle } from "@portfolio/ui/card"
 import { Button } from "@portfolio/ui/button"
 import { Input } from "@portfolio/ui/input"
 import { Textarea } from "@portfolio/ui/textarea"
 import { Label } from "@portfolio/ui/label"
 import { Badge } from "@portfolio/ui/badge"
+import { LINKEDIN_URL, X_URL } from "@/lib/contact-channels"
+import { GITHUB_URL } from "@/lib/github"
 
 // Contact information
 const contactInfo = [
   {
     icon: Mail,
     title: "Email",
-    value: "rahul@rapidtechplus.com",
-    href: "mailto:rahul@rapidtechplus.com",
+    value: "rahulrathore576@gmail.com",
+    href: "mailto:rahulrathore576@gmail.com",
     description: "Send me an email anytime",
   },
   {
@@ -60,25 +62,32 @@ const socialLinks = [
   {
     name: "GitHub",
     icon: Github,
-    href: "https://github.com",
+    href: GITHUB_URL,
     color: "hover:bg-gray-800 hover:text-white",
-    username: "@rahul",
+    username: "@rahul-rocket",
   },
   {
     name: "LinkedIn",
     icon: Linkedin,
-    href: "https://linkedin.com",
+    href: LINKEDIN_URL,
     color: "hover:bg-blue-600 hover:text-white",
-    username: "in/rahul",
+    username: "in/rahul-rocket",
   },
   {
     name: "Twitter",
     icon: Twitter,
-    href: "https://twitter.com",
+    href: X_URL,
     color: "hover:bg-sky-500 hover:text-white",
-    username: "@rahul",
+    username: "@rahulrathore576",
   },
 ]
+
+/** The one copy of the address, from lib/site.ts. */
+const CONTACT_EMAIL = site.email
+
+const MAP_EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent(
+  `${site.location.locality}, ${site.location.region}, ${site.location.country}`
+)}&z=11&output=embed`
 
 interface ContactFormData {
   name: string
@@ -89,7 +98,21 @@ interface ContactFormData {
 type ContactFormField = keyof ContactFormData
 type ContactFormErrors = Partial<Record<ContactFormField, string>>
 type ContactFormTouched = Partial<Record<ContactFormField, boolean>>
-type SubmitStatus = "success" | "error" | "rate-limited" | null
+type SubmitStatus = "success" | "composed" | "error" | "rate-limited" | null
+
+/**
+ * A `mailto:` carrying the message the reader already typed.
+ *
+ * Both halves are encoded. An unencoded newline or ampersand truncates the body
+ * in most mail clients, silently — the reader sees a half-written message and no
+ * indication that anything was lost.
+ */
+function mailtoHref(data: ContactFormData): string {
+  // Not URLSearchParams: it writes spaces as "+", which mail clients show as is.
+  const subject = encodeURIComponent(`Portfolio enquiry from ${data.name}`)
+  const body = encodeURIComponent(`${data.message}\n\n—\n${data.name}\n${data.email}`)
+  return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`
+}
 
 // Form validation
 const validateForm = (data: ContactFormData): ContactFormErrors => {
@@ -136,7 +159,7 @@ export function ContactSection() {
   ) => {
     const { name, value } = e.target as { name: ContactFormField; value: string }
     setFormData((prev) => ({ ...prev, [name]: value }))
-    
+
     // Clear error when user starts typing
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: "" }))
@@ -146,7 +169,7 @@ export function ContactSection() {
   const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name } = e.target as { name: ContactFormField }
     setTouched((prev) => ({ ...prev, [name]: true }))
-    
+
     // Validate on blur
     const validationErrors = validateForm(formData)
     if (validationErrors[name]) {
@@ -156,7 +179,7 @@ export function ContactSection() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    
+
     // Validate all fields
     const validationErrors = validateForm(formData)
     setErrors(validationErrors)
@@ -167,56 +190,52 @@ export function ContactSection() {
       return
     }
 
+    // No endpoint configured: hand off to the reader's mail client and stop.
+    // Deliberately not wrapped in the try/fetch path below — there is no request
+    // to fail, and reporting "failed to send" for a handoff that worked would be
+    // worse than saying nothing.
+    if (!CONTACT_ENDPOINT) {
+      window.location.href = mailtoHref(formData)
+      setSubmitStatus("composed")
+      return
+    }
+
     setIsSubmitting(true)
     setSubmitStatus(null)
 
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      })
+    // Read from the form rather than state: a person never sees this field.
+    const honeypot = new FormData(e.currentTarget).get("_honey")
+    const result = await sendToRelay({
+      ...formData,
+      _honey: typeof honeypot === "string" ? honeypot : "",
+    })
+    setIsSubmitting(false)
 
-      if (!response.ok) {
-        if (response.status === 429) {
-          setSubmitStatus("rate-limited")
-          return
-        }
-
-        // The server re-runs the same validation; surface its field errors when it sends them.
-        const payload: unknown = await response.json().catch(() => null)
-        const serverErrors =
-          payload && typeof payload === "object" && "errors" in payload
-            ? (payload as { errors: ContactFormErrors }).errors
-            : null
-
-        if (serverErrors) {
-          setErrors(serverErrors)
-        }
-        setSubmitStatus("error")
-        return
-      }
-
-      setSubmitStatus("success")
-      setFormData({ name: "", email: "", message: "" })
-      setTouched({})
-
-      // Reset success message after 10 seconds
-      setTimeout(() => setSubmitStatus(null), 10000)
-    } catch {
-      setSubmitStatus("error")
-    } finally {
-      setIsSubmitting(false)
+    if (result.status === "rate-limited") {
+      setSubmitStatus("rate-limited")
+      return
     }
+    if (result.status === "failed") {
+      setErrors(result.errors)
+      setSubmitStatus("error")
+      return
+    }
+
+    setSubmitStatus("success")
+    setFormData({ name: "", email: "", message: "" })
+    setTouched({})
+
+    // Reset success message after 10 seconds
+    setTimeout(() => setSubmitStatus(null), 10000)
   }
 
   const getInputClassName = (fieldName: ContactFormField) => {
     const baseClass = "transition-colors"
     if (touched[fieldName] && errors[fieldName]) {
-      return `${baseClass} border-red-500 focus-visible:ring-red-500`
+      return `${baseClass} border-destructive focus-visible:ring-destructive`
     }
     if (touched[fieldName] && !errors[fieldName] && formData[fieldName]) {
-      return `${baseClass} border-green-500 focus-visible:ring-green-500`
+      return `${baseClass} border-success focus-visible:ring-success`
     }
     return baseClass
   }
@@ -234,7 +253,7 @@ export function ContactSection() {
               Let's <span className="text-gradient">Connect</span>
             </h2>
             <p className="text-muted-foreground mt-4 max-w-2xl mx-auto text-lg">
-              Have a project in mind or want to discuss opportunities? 
+              Have a project in mind or want to discuss opportunities?
               I'd love to hear from you. Let's create something amazing together!
             </p>
           </div>
@@ -299,20 +318,20 @@ export function ContactSection() {
               </Card>
 
               {/* Availability Card */}
-              <Card className="bg-gradient-to-br from-primary/5 to-purple-500/5 border-primary/20">
+              <Card className="bg-linear-to-br from-primary/5 to-spectrum-3/5 border-primary/20">
                 <CardContent className="p-6">
                   <div className="flex items-start gap-3">
                     <div className="relative">
                       <MessageSquare className="h-8 w-8 text-primary" />
                       <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-3 w-3 bg-success"></span>
                       </span>
                     </div>
                     <div>
                       <h3 className="font-semibold mb-1">Available for Work</h3>
                       <p className="text-sm text-muted-foreground">
-                        I'm currently open to freelance projects, consulting, 
+                        I'm currently open to freelance projects, consulting,
                         and full-time opportunities. Let's discuss how I can help!
                       </p>
                     </div>
@@ -333,10 +352,10 @@ export function ContactSection() {
                 <CardContent>
                   {/* Success Message */}
                   {submitStatus === "success" && (
-                    <div className="mb-6 p-4 rounded-lg bg-green-500/10 border border-green-500/20 flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                    <div className="mb-6 p-4 rounded-lg bg-success/10 border border-success/20 flex items-start gap-3">
+                      <CheckCircle2 className="h-5 w-5 text-success shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-medium text-green-600 dark:text-green-400">
+                        <p className="font-medium text-success">
                           Message sent successfully!
                         </p>
                         <p className="text-sm text-muted-foreground mt-1">
@@ -346,17 +365,46 @@ export function ContactSection() {
                     </div>
                   )}
 
+                  {/* Handed to the reader's mail client (no endpoint configured) */}
+                  {submitStatus === "composed" && (
+                    <div className="mb-6 p-4 rounded-lg bg-primary/10 border border-primary/20 flex items-start gap-3">
+                      <Mail className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-primary">
+                          Your message is ready in your mail app
+                        </p>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          Nothing was sent from this page — press send in your mail
+                          client to deliver it. If nothing opened, email me directly at{" "}
+                          <a
+                            href={`mailto:${CONTACT_EMAIL}`}
+                            className="underline hover:text-primary"
+                          >
+                            {CONTACT_EMAIL}
+                          </a>
+                          .
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Rate Limited Message */}
                   {submitStatus === "rate-limited" && (
-                    <div className="mb-6 p-4 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-start gap-3">
-                      <AlertCircle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+                    <div className="mb-6 p-4 rounded-lg bg-warning/10 border border-warning/20 flex items-start gap-3">
+                      <AlertCircle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-medium text-amber-600 dark:text-amber-400">
+                        <p className="font-medium text-warning">
                           Too many messages
                         </p>
                         <p className="text-sm text-muted-foreground mt-1">
-                          You&apos;ve sent several messages already. Please try again later, or
-                          email me directly at rahul@rapidtechplus.com
+                          This form has reached its limit for today. You can{" "}
+                          <a
+                            href={mailtoHref(formData)}
+                            className="underline hover:text-primary"
+                          >
+                            send this message by email
+                          </a>{" "}
+                          instead.
                         </p>
                       </div>
                     </div>
@@ -364,14 +412,21 @@ export function ContactSection() {
 
                   {/* Error Message */}
                   {submitStatus === "error" && (
-                    <div className="mb-6 p-4 rounded-lg bg-red-500/10 border border-red-500/20 flex items-start gap-3">
-                      <AlertCircle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
+                    <div className="mb-6 p-4 rounded-lg bg-destructive/10 border border-destructive/20 flex items-start gap-3">
+                      <AlertCircle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-medium text-red-600 dark:text-red-400">
+                        <p className="font-medium text-destructive">
                           Failed to send message
                         </p>
                         <p className="text-sm text-muted-foreground mt-1">
-                          Please try again or email me directly at rahul@rapidtechplus.com
+                          Nothing you typed was lost. Please try again, or{" "}
+                          <a
+                            href={mailtoHref(formData)}
+                            className="underline hover:text-primary"
+                          >
+                            send this message by email
+                          </a>{" "}
+                          instead.
                         </p>
                       </div>
                     </div>
@@ -382,7 +437,7 @@ export function ContactSection() {
                     <div className="space-y-2">
                       <Label htmlFor="name" className="flex items-center gap-1">
                         Name
-                        <span className="text-red-500">*</span>
+                        <span className="text-destructive">*</span>
                       </Label>
                       <Input
                         id="name"
@@ -398,7 +453,7 @@ export function ContactSection() {
                         disabled={isSubmitting}
                       />
                       {touched.name && errors.name && (
-                        <p id="name-error" className="text-sm text-red-500 flex items-center gap-1">
+                        <p id="name-error" className="text-sm text-destructive flex items-center gap-1">
                           <AlertCircle className="h-4 w-4" />
                           {errors.name}
                         </p>
@@ -409,7 +464,7 @@ export function ContactSection() {
                     <div className="space-y-2">
                       <Label htmlFor="email" className="flex items-center gap-1">
                         Email
-                        <span className="text-red-500">*</span>
+                        <span className="text-destructive">*</span>
                       </Label>
                       <Input
                         id="email"
@@ -425,7 +480,7 @@ export function ContactSection() {
                         disabled={isSubmitting}
                       />
                       {touched.email && errors.email && (
-                        <p id="email-error" className="text-sm text-red-500 flex items-center gap-1">
+                        <p id="email-error" className="text-sm text-destructive flex items-center gap-1">
                           <AlertCircle className="h-4 w-4" />
                           {errors.email}
                         </p>
@@ -436,7 +491,7 @@ export function ContactSection() {
                     <div className="space-y-2">
                       <Label htmlFor="message" className="flex items-center gap-1">
                         Message
-                        <span className="text-red-500">*</span>
+                        <span className="text-destructive">*</span>
                       </Label>
                       <Textarea
                         id="message"
@@ -453,7 +508,7 @@ export function ContactSection() {
                       />
                       <div className="flex justify-between items-center">
                         {touched.message && errors.message ? (
-                          <p id="message-error" className="text-sm text-red-500 flex items-center gap-1">
+                          <p id="message-error" className="text-sm text-destructive flex items-center gap-1">
                             <AlertCircle className="h-4 w-4" />
                             {errors.message}
                           </p>
@@ -466,10 +521,27 @@ export function ContactSection() {
                       </div>
                     </div>
 
+                    {/* Honeypot: out of sight, the tab order and the accessibility
+                        tree, so only a bot fills it in. The mailer discards
+                        any submission where it is set. */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute left-[-9999px] h-px w-px overflow-hidden"
+                    >
+                      <label htmlFor="contact-honey">Leave this field empty</label>
+                      <input
+                        id="contact-honey"
+                        name="_honey"
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                      />
+                    </div>
+
                     {/* Submit Button */}
-                    <Button 
-                      type="submit" 
-                      size="lg" 
+                    <Button
+                      type="submit"
+                      size="lg"
                       className="w-full"
                       disabled={isSubmitting}
                     >
@@ -481,15 +553,19 @@ export function ContactSection() {
                       ) : (
                         <>
                           <Send className="h-5 w-5 mr-2" />
-                          Send Message
+                          {/* The label must not promise delivery the page cannot
+                              perform. With no endpoint, submitting opens a mail
+                              client and the reader still has to press send. */}
+                          {CONTACT_ENDPOINT ? "Send Message" : "Compose this message"}
                         </>
                       )}
                     </Button>
 
                     {/* Privacy note */}
                     <p className="text-xs text-muted-foreground text-center">
-                      By submitting this form, you agree to be contacted regarding your inquiry.
-                      Your information will never be shared with third parties.
+                      {CONTACT_ENDPOINT
+                        ? "By submitting this form, you agree to be contacted regarding your inquiry. Your information will never be shared with third parties."
+                        : "This opens your own mail app with the message prefilled — nothing is sent or stored by this page."}
                     </p>
                   </form>
                 </CardContent>
@@ -497,47 +573,38 @@ export function ContactSection() {
             </div>
           </div>
 
-          {/* Map or Additional CTA */}
+          {/* Map and closing CTA */}
           <div className="mt-16">
             <Card className="overflow-hidden">
               <div className="grid md:grid-cols-2">
-                {/* Map placeholder */}
-                <div className="relative h-64 md:h-auto bg-secondary">
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center">
-                      <MapPin className="h-12 w-12 text-primary mx-auto mb-4" />
-                      <h3 className="font-semibold text-lg">Ahmedabad, Gujarat</h3>
-                      <p className="text-muted-foreground">India</p>
-                      <Button variant="outline" size="sm" className="mt-4" asChild>
-                        <a 
-                          href="https://maps.google.com/?q=Ahmedabad,India" 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                        >
-                          View on Google Maps
-                        </a>
-                      </Button>
-                    </div>
-                  </div>
+                {/* City-level map. `output=embed` needs no API key. */}
+                <div className="relative h-72 md:h-auto md:min-h-80 bg-secondary">
+                  <iframe
+                    src={MAP_EMBED_URL}
+                    title="Google Map of Ahmedabad, Gujarat, India"
+                    className="absolute inset-0 h-full w-full border-0"
+                    loading="lazy"
+                    allowFullScreen
+                  />
                 </div>
 
                 {/* Quick contact info */}
                 <CardContent className="p-8 flex flex-col justify-center">
                   <h3 className="text-2xl font-bold mb-4">Let's Work Together</h3>
                   <p className="text-muted-foreground mb-6">
-                    Whether you have a project in mind, need technical consultation, 
-                    or just want to say hello, I'm always happy to connect with 
+                    Whether you have a project in mind, need technical consultation,
+                    or just want to say hello, I'm always happy to connect with
                     fellow developers and potential collaborators.
                   </p>
                   <div className="space-y-3">
-                    <a 
-                      href="mailto:rahul@rapidtechplus.com"
+                    <a
+                      href="mailto:rahulrathore576@gmail.com"
                       className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors"
                     >
                       <Mail className="h-5 w-5" />
-                      <span>rahul@rapidtechplus.com</span>
+                      <span>rahulrathore576@gmail.com</span>
                     </a>
-                    <a 
+                    <a
                       href="tel:+918264110143"
                       className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors"
                     >

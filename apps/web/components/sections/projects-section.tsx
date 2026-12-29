@@ -1,171 +1,69 @@
 "use client"
 
+import Image from "next/image"
+import Link from "next/link"
 import { useEffect, useState, useRef } from "react"
-import { 
-  ExternalLink, 
-  Github, 
+import {
+  ExternalLink,
   Folder,
-  Star,
-  GitFork,
   Filter,
   X,
   Search,
-  ArrowUpRight
+  ArrowUpRight,
 } from "lucide-react"
+import { Github } from "@/components/brand-icons"
 import { Card, CardContent, CardHeader } from "@portfolio/ui/card"
 import { Badge } from "@portfolio/ui/badge"
 import { Button } from "@portfolio/ui/button"
 import { Input } from "@portfolio/ui/input"
+import { GITHUB_URL } from "@/lib/github"
+import { projectsData } from "@/lib/projects-data"
+import type { Project } from "@/lib/types"
+import { ProjectCover } from "./project-cover"
 
-// Featured projects with detailed info
-const featuredProjects = [
-  {
-    id: "ecommerce-platform",
-    title: "E-Commerce Platform",
-    description: "A full-featured e-commerce platform with real-time inventory management, secure payment processing via Stripe, and an intuitive admin dashboard. Features include product search, filters, cart management, and order tracking.",
-    longDescription: "Built a scalable e-commerce solution serving 50,000+ monthly active users with features like real-time inventory sync, multi-payment gateway support, and comprehensive analytics dashboard.",
-    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=500&fit=crop",
-    technologies: ["Next.js", "TypeScript", "Node.js", "PostgreSQL", "Stripe", "Tailwind CSS"],
-    category: "Full Stack",
-    github: "https://github.com",
-    demo: "https://demo.example.com",
-    featured: true,
-    stats: { stars: 128, forks: 34 },
-  },
-  {
-    id: "task-management-app",
-    title: "TaskFlow - Project Management",
-    description: "A collaborative project management tool with real-time updates, drag-and-drop kanban boards, team collaboration features, and automated workflow management.",
-    longDescription: "Developed a Trello-like project management application with real-time collaboration, custom workflows, and integrations with Slack and GitHub.",
-    image: "https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=800&h=500&fit=crop",
-    technologies: ["React", "Node.js", "Socket.io", "MongoDB", "Redux", "Material-UI"],
-    category: "Full Stack",
-    github: "https://github.com",
-    demo: "https://demo.example.com",
-    featured: true,
-    stats: { stars: 89, forks: 21 },
-  },
-  {
-    id: "ai-content-generator",
-    title: "AI Content Studio",
-    description: "An AI-powered content generation platform that helps create blog posts, social media content, marketing copy, and product descriptions using advanced language models.",
-    longDescription: "Built an AI content platform leveraging OpenAI GPT models for generating high-quality marketing content with tone customization and brand voice settings.",
-    image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&h=500&fit=crop",
-    technologies: ["Next.js", "TypeScript", "OpenAI", "Supabase", "Tailwind CSS", "Vercel"],
-    category: "AI/ML",
-    github: "https://github.com",
-    demo: "https://demo.example.com",
-    featured: true,
-    stats: { stars: 256, forks: 67 },
-  },
-  {
-    id: "real-estate-portal",
-    title: "PropertyHub - Real Estate",
-    description: "A modern real estate listing platform with advanced search filters, map integration, virtual tours, and mortgage calculator. Features agent dashboards and lead management.",
-    longDescription: "Developed a comprehensive real estate platform with Google Maps integration, 3D virtual tours, and AI-powered property recommendations.",
-    image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&h=500&fit=crop",
-    technologies: ["React", "Next.js", "Node.js", "PostgreSQL", "Google Maps", "AWS"],
-    category: "Full Stack",
-    github: "https://github.com",
-    demo: "https://demo.example.com",
-    featured: true,
-    stats: { stars: 67, forks: 18 },
-  },
-]
+/** Card shape for this section, derived from the single source in projects-data. */
+interface ProjectListing {
+  id: string
+  title: string
+  description: string
+  technologies: string[]
+  category: string
+  /** Absent when there is no screenshot; the generated cover art stands in. */
+  image?: string
+  /** The generated 1200x630 cover, for small cards with no screenshot. */
+  cover: string
+  github?: string
+  demo?: string
+}
 
-// Other notable projects
-const otherProjects = [
-  {
-    id: "weather-dashboard",
-    title: "Weather Dashboard",
-    description: "Real-time weather application with 7-day forecasts, interactive maps, and location-based alerts.",
-    technologies: ["React", "TypeScript", "Weather API", "Chart.js"],
-    github: "https://github.com",
-    demo: "https://demo.example.com",
-    category: "Frontend",
-  },
-  {
-    id: "blog-cms",
-    title: "Headless Blog CMS",
-    description: "A headless CMS for managing blog content with markdown support, image optimization, and SEO tools.",
-    technologies: ["Next.js", "Sanity", "GraphQL", "Vercel"],
-    github: "https://github.com",
-    demo: "https://demo.example.com",
-    category: "Full Stack",
-  },
-  {
-    id: "fitness-tracker",
-    title: "FitTrack Pro",
-    description: "Mobile-first fitness tracking app with workout plans, progress charts, and social challenges.",
-    technologies: ["React Native", "Firebase", "Redux", "Node.js"],
-    github: "https://github.com",
-    category: "Mobile",
-  },
-  {
-    id: "chat-application",
-    title: "ChatConnect",
-    description: "Real-time messaging application with video calls, file sharing, and end-to-end encryption.",
-    technologies: ["React", "Socket.io", "WebRTC", "Node.js", "MongoDB"],
-    github: "https://github.com",
-    demo: "https://demo.example.com",
-    category: "Full Stack",
-  },
-  {
-    id: "expense-tracker",
-    title: "ExpenseWise",
-    description: "Personal finance management app with budget tracking, expense categorization, and visual reports.",
-    technologies: ["Next.js", "Prisma", "PostgreSQL", "Chart.js"],
-    github: "https://github.com",
-    demo: "https://demo.example.com",
-    category: "Full Stack",
-  },
-  {
-    id: "portfolio-template",
-    title: "DevFolio Template",
-    description: "Open-source developer portfolio template with dark mode, animations, and easy customization.",
-    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
-    github: "https://github.com",
-    demo: "https://demo.example.com",
-    category: "Frontend",
-  },
-  {
-    id: "api-gateway",
-    title: "API Gateway Service",
-    description: "Microservices API gateway with rate limiting, authentication, and request routing.",
-    technologies: ["Node.js", "NestJS", "Redis", "Docker", "Kubernetes"],
-    github: "https://github.com",
-    category: "Backend",
-  },
-  {
-    id: "code-snippet-manager",
-    title: "SnippetVault",
-    description: "Developer tool for organizing, searching, and sharing code snippets with syntax highlighting.",
-    technologies: ["React", "Node.js", "MongoDB", "Prism.js"],
-    github: "https://github.com",
-    demo: "https://demo.example.com",
-    category: "Developer Tools",
-  },
-]
+const toListing = (project: Project): ProjectListing => ({
+  id: project.id,
+  title: project.title,
+  description: project.summary,
+  technologies: [...project.techStack.frontend, ...project.techStack.backend],
+  category: project.category,
+  image: project.screenshots[0]?.url,
+  cover: project.thumbnail,
+  github: project.github,
+  demo: project.demo,
+})
+
+const allProjects = Object.values(projectsData)
+const featuredProjects = allProjects.filter((p) => p.featured).map(toListing)
+const otherProjects = allProjects.filter((p) => !p.featured).map(toListing)
 
 // All unique technologies for filtering
-const allTechnologies = [...new Set([
-  ...featuredProjects.flatMap(p => p.technologies),
-  ...otherProjects.flatMap(p => p.technologies)
-])].sort()
+const allTechnologies = [...new Set(allProjects.flatMap((p) => toListing(p).technologies))].sort()
 
-// Categories for filtering
-const categories = ["All", "Full Stack", "Frontend", "Backend", "Mobile", "AI/ML", "Developer Tools"]
-
-// Featured Project Card Component
-type FeaturedProject = (typeof featuredProjects)[number]
-type OtherProject = (typeof otherProjects)[number]
+// Categories for filtering — only those that actually have projects
+const categories = ["All", ...new Set(allProjects.map((p) => p.category))]
 
 const FeaturedProjectCard = ({
   project,
   index,
   isVisible,
 }: {
-  project: FeaturedProject
+  project: ProjectListing
   index: number
   isVisible: boolean
 }) => {
@@ -181,12 +79,23 @@ const FeaturedProjectCard = ({
       {/* Image */}
       <div className={`relative overflow-hidden ${isEven ? "" : "lg:order-2"}`}>
         <div className="aspect-video lg:aspect-auto lg:h-full relative">
-          <img
-            src={project.image}
-            alt={project.title}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-background/90" />
+          {project.image ? (
+            <Image
+              src={project.image}
+              alt=""
+              width={1280}
+              height={800}
+              priority={index === 0}
+              className="h-full w-full object-cover object-top-left lg:absolute lg:inset-0"
+            />
+          ) : (
+            <ProjectCover
+              title={project.title}
+              category={project.category}
+              technologies={project.technologies}
+              variant={index}
+            />
+          )}
           
           {/* Overlay buttons on hover */}
           <div className="absolute inset-0 bg-primary/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-4">
@@ -194,22 +103,22 @@ const FeaturedProjectCard = ({
               <Button size="lg" variant="secondary" asChild className="gap-2">
                 <a href={project.demo} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="h-4 w-4" />
-                  Live Demo
+                  Visit site
                 </a>
               </Button>
             )}
             <Button size="lg" variant="outline" asChild className="gap-2 bg-background/10 border-white text-white hover:bg-white hover:text-primary">
-              <a href={project.github} target="_blank" rel="noopener noreferrer">
-                <Github className="h-4 w-4" />
-                Code
-              </a>
+              <Link href={`/projects/${project.id}`}>
+                Case Study
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
             </Button>
           </div>
         </div>
       </div>
 
       {/* Content */}
-      <div className={`p-6 lg:p-8 flex flex-col justify-center ${isEven ? "" : "lg:order-1"}`}>
+      <div className={`min-w-0 p-6 lg:p-8 flex flex-col justify-center ${isEven ? "" : "lg:order-1"}`}>
         <Badge variant="outline" className="w-fit mb-3">
           {project.category}
         </Badge>
@@ -222,20 +131,6 @@ const FeaturedProjectCard = ({
           {project.description}
         </p>
 
-        {/* Stats */}
-        {project.stats && (
-          <div className="flex items-center gap-4 mb-4 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <Star className="h-4 w-4 text-yellow-500" />
-              {project.stats.stars}
-            </span>
-            <span className="flex items-center gap-1">
-              <GitFork className="h-4 w-4" />
-              {project.stats.forks}
-            </span>
-          </div>
-        )}
-
         {/* Technologies */}
         <div className="flex flex-wrap gap-2 mb-6">
           {project.technologies.map((tech, idx) => (
@@ -246,21 +141,29 @@ const FeaturedProjectCard = ({
         </div>
 
         {/* Links */}
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           {project.demo && (
-            <Button asChild className="gap-2">
+            <Button variant="outline" asChild className="gap-2">
               <a href={project.demo} target="_blank" rel="noopener noreferrer">
-                View Project
+                Visit site
                 <ArrowUpRight className="h-4 w-4" />
               </a>
             </Button>
           )}
-          <Button variant="outline" asChild className="gap-2">
-            <a href={project.github} target="_blank" rel="noopener noreferrer">
-              <Github className="h-4 w-4" />
-              Source Code
-            </a>
+          <Button asChild className="gap-2">
+            <Link href={`/projects/${project.id}`}>
+              Read Case Study
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
           </Button>
+          {project.github && (
+            <Button variant="outline" asChild className="gap-2">
+              <a href={project.github} target="_blank" rel="noopener noreferrer">
+                <Github className="h-4 w-4" />
+                Source Code
+              </a>
+            </Button>
+          )}
         </div>
       </div>
     </div>
@@ -273,30 +176,39 @@ const ProjectCard = ({
   isVisible,
   delay,
 }: {
-  project: OtherProject
+  project: ProjectListing
   isVisible: boolean
   delay: number
 }) => {
   return (
     <Card 
-      className={`group h-full hover:shadow-xl transition-all duration-500 hover:-translate-y-2 hover:border-primary/50 overflow-hidden ${
+      className={`group relative h-full hover:shadow-xl transition-all duration-500 hover:-translate-y-2 hover:border-primary/50 overflow-hidden pt-0 ${
         isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
       }`}
       style={{ transitionDelay: `${delay}ms` }}
     >
+      <div className="aspect-16/10 overflow-hidden border-b border-border bg-[#0b1120]">
+        <Image
+          src={project.image ?? project.cover}
+          alt=""
+          width={1280}
+          height={800}
+          className={`h-full w-full ${project.image ? "object-cover object-top" : "object-contain"}`}
+        />
+      </div>
       <CardHeader className="pb-3">
-        <div className="flex items-start justify-between">
-          <div className="p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-            <Folder className="h-6 w-6" />
-          </div>
+        <div className="flex items-center justify-between">
+          <Badge variant="outline" className="text-xs">
+            {project.category}
+          </Badge>
           <div className="flex gap-2">
             {project.github && (
               <a 
                 href={project.github} 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="p-2 rounded-full hover:bg-secondary transition-colors"
-                aria-label="GitHub Repository"
+                className="relative z-10 p-2 rounded-full hover:bg-secondary transition-colors"
+                aria-label={`${project.title} on GitHub`}
               >
                 <Github className="h-5 w-5 text-muted-foreground hover:text-foreground" />
               </a>
@@ -306,8 +218,8 @@ const ProjectCard = ({
                 href={project.demo} 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="p-2 rounded-full hover:bg-secondary transition-colors"
-                aria-label="Live Demo"
+                className="relative z-10 p-2 rounded-full hover:bg-secondary transition-colors"
+                aria-label={`Visit ${project.title}`}
               >
                 <ExternalLink className="h-5 w-5 text-muted-foreground hover:text-foreground" />
               </a>
@@ -316,11 +228,10 @@ const ProjectCard = ({
         </div>
       </CardHeader>
       <CardContent className="pt-0">
-        <Badge variant="outline" className="mb-2 text-xs">
-          {project.category}
-        </Badge>
         <h4 className="font-bold text-lg mb-2 group-hover:text-primary transition-colors">
-          {project.title}
+          <Link href={`/projects/${project.id}`} className="after:absolute after:inset-0">
+            {project.title}
+          </Link>
         </h4>
         <p className="text-sm text-muted-foreground mb-4 line-clamp-3">
           {project.description}
@@ -368,7 +279,7 @@ export function ProjectsSection() {
   }, [])
 
   // Filter projects based on category, technology, and search
-  const filterProjects = <T extends FeaturedProject | OtherProject>(projects: T[]): T[] => {
+  const filterProjects = (projects: ProjectListing[]): ProjectListing[] => {
     return projects.filter(project => {
       const matchesCategory = selectedCategory === "All" || project.category === selectedCategory
       const matchesTech = !selectedTech || project.technologies.includes(selectedTech)
@@ -405,7 +316,7 @@ export function ProjectsSection() {
               Featured <span className="text-gradient">Projects</span>
             </h2>
             <p className="text-muted-foreground mt-4 max-w-2xl mx-auto text-lg">
-              A collection of projects that showcase my skills and passion for building great software
+              Products I have worked on in the last few years, with what each one does and what I did on it
             </p>
           </div>
 
@@ -528,7 +439,7 @@ export function ProjectsSection() {
 
           {/* GitHub CTA */}
           <div className={`mt-16 text-center transition-all duration-700 delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
-            <Card className="bg-gradient-to-br from-primary/5 via-background to-purple-500/5 border-primary/20 inline-block max-w-2xl">
+            <Card className="bg-linear-to-br from-primary/5 via-background to-spectrum-3/5 border-primary/20 inline-block max-w-2xl">
               <CardContent className="p-8">
                 <Github className="h-12 w-12 mx-auto mb-4" />
                 <h3 className="text-xl font-bold mb-3">Want to See More?</h3>
@@ -537,7 +448,7 @@ export function ProjectsSection() {
                   and open-source work. I'm always building something new!
                 </p>
                 <Button asChild size="lg" className="gap-2">
-                  <a href="https://github.com" target="_blank" rel="noopener noreferrer">
+                  <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
                     <Github className="h-5 w-5" />
                     View GitHub Profile
                   </a>

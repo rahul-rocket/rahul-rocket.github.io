@@ -8,13 +8,21 @@
     "start": "turbo run start",
     "lint": "turbo run lint",
     "check-types": "turbo run check-types",
+    "web:dev": "turbo run dev --filter=web",
+    "web:build": "turbo run build --filter=web",
+    "web:start": "turbo run start --filter=web",
+    "web:lint": "turbo run lint --filter=web",
+    "web:check-types": "turbo run check-types --filter=web",
+    "contact-mailer:test": "node --test scripts/contact-mailer/Code.test.mjs",
+    "web:lighthouse": "lhci autorun --config=lighthouserc.json",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,css}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,css}\""
   },
   "devDependencies": {
-    "prettier": "^3.4.2",
-    "turbo": "^2.3.3",
-    "typescript": "^5.7.2"
+    "@lhci/cli": "0.18.0",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17",
+    "typescript": "^5.9.3"
   },
   "engines": {
     "node": ">=20"

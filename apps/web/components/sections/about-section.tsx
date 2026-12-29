@@ -20,6 +20,8 @@ import {
 import { Card, CardContent } from "@portfolio/ui/card"
 import { Badge } from "@portfolio/ui/badge"
 
+import { experiences, teamCount, yearsOfExperience } from "@/lib/experience-data"
+
 const highlights = [
   {
     icon: Code2,
@@ -39,71 +41,45 @@ const highlights = [
   {
     icon: Users,
     title: "Team Collaboration",
-    description: "Working effectively in agile teams, mentoring juniors, and leading by example",
+    description: "Working in shared codebases every day: small pull requests, code review, and notes others can follow",
   },
 ]
 
 const achievements = [
   {
-    icon: Award,
-    stat: "50+",
-    label: "Projects Delivered",
-    description: "Successfully shipped production applications",
+    icon: GitBranch,
+    stat: "9,000+",
+    label: "Commits to Ever Gauzy",
+    description: "About 24% of the project's history",
   },
   {
     icon: Users,
-    stat: "30+",
-    label: "Happy Clients",
-    description: "Across startups and enterprises",
-  },
-  {
-    icon: GitBranch,
-    stat: "500+",
-    label: "Git Contributions",
-    description: "Open source & private repositories",
+    stat: `${teamCount}`,
+    label: "Companies and Clients",
+    description: "Open source and client products",
   },
   {
     icon: Coffee,
-    stat: "5+",
+    stat: `${yearsOfExperience}+`,
     label: "Years Experience",
-    description: "In professional software development",
+    description: "Building web applications since 2019",
   },
 ]
 
+/** Work comes from `experience-data`, so this cannot disagree with /experience. */
 const timeline = [
-  {
-    year: "2024 - Present",
-    title: "Senior Software Developer",
-    company: "Leading Tech Projects",
-    description: "Architecting scalable solutions, mentoring developers, and driving technical decisions for high-impact products.",
+  ...experiences.map((experience) => ({
+    year: experience.duration,
+    title: experience.role,
+    company: experience.company,
+    description: experience.description,
     type: "work",
-  },
-  {
-    year: "2022 - 2024",
-    title: "Full Stack Developer",
-    company: "Tech Solutions",
-    description: "Built and maintained multiple web applications using React, Next.js, and Node.js. Led migration to microservices architecture.",
-    type: "work",
-  },
-  {
-    year: "2020 - 2022",
-    title: "Frontend Developer",
-    company: "Digital Agency",
-    description: "Developed responsive UIs and improved performance metrics by 40%. Collaborated with design teams on UX improvements.",
-    type: "work",
-  },
-  {
-    year: "2019 - 2020",
-    title: "Junior Developer",
-    company: "Startup",
-    description: "Started professional journey building web applications. Learned agile methodologies and modern development practices.",
-    type: "work",
-  },
+  })),
   {
     year: "2015 - 2019",
     title: "B.Tech Computer Engineering",
     company: "Gujarat Technological University",
-    description: "Graduated with distinction. Focused on software engineering, algorithms, and web technologies.",
+    description: "Focused on software engineering, algorithms, and web technologies.",
     type: "education",
   },
 ]
@@ -131,8 +107,17 @@ const values = [
   },
 ]
 
-export function AboutSection() {
+export function AboutSection({ productCount }: { productCount: number }) {
   const [isVisible, setIsVisible] = useState(false)
+  const stats = [
+    {
+      icon: Award,
+      stat: `${productCount}`,
+      label: "Products Worked On",
+      description: "Each has a write-up on this site",
+    },
+    ...achievements,
+  ]
   const sectionRef = useRef(null)
 
   useEffect(() => {
@@ -174,12 +159,13 @@ export function AboutSection() {
           <div className={`grid lg:grid-cols-5 gap-12 mb-20 transition-all duration-700 delay-100 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
             {/* Text content - 3 columns */}
             <div className="lg:col-span-3 space-y-6">
-              <div className="prose prose-lg dark:prose-invert max-w-none">
+              <div className="space-y-5">
                 <p className="text-lg text-muted-foreground leading-relaxed">
                   Hello! I'm <strong className="text-foreground">Rahul</strong>, a software developer based in{" "}
-                  <strong className="text-foreground">Ahmedabad, India</strong>. With over{" "}
-                  <strong className="text-primary">5 years of experience</strong> in web development, 
-                  I specialize in building scalable, performant applications using modern technologies.
+                  <strong className="text-foreground">Ahmedabad, India</strong>. I have been
+                  building web applications for{" "}
+                  <strong className="text-primary">more than {yearsOfExperience} years</strong>, most of that time in
+                  TypeScript.
                 </p>
                 
                 <p className="text-lg text-muted-foreground leading-relaxed">
@@ -190,16 +176,15 @@ export function AboutSection() {
                 </p>
                 
                 <p className="text-lg text-muted-foreground leading-relaxed">
-                  I'm particularly focused on <strong className="text-foreground">clean architecture</strong> and{" "}
-                  <strong className="text-foreground">scalable systems</strong>. Whether it's building 
-                  responsive frontends with React/Next.js or designing robust backend APIs, I approach 
-                  every project with attention to detail and a commitment to excellence.
+                  From 2020 to 2024 that meant <strong className="text-foreground">Angular and NestJS</strong> on
+                  Ever Gauzy, an open-source ERP platform. Since 2025 it has also meant{" "}
+                  <strong className="text-foreground">React and Next.js</strong>, with Firebase, Supabase or
+                  NestJS behind them, and in 2026 an Angular and .NET freight platform.
                 </p>
 
                 <p className="text-lg text-muted-foreground leading-relaxed">
-                  Beyond coding, I'm passionate about <strong className="text-foreground">continuous learning</strong>, 
-                  staying updated with the latest frameworks and best practices. I also enjoy contributing 
-                  to open-source projects and sharing knowledge with the developer community.
+                  I like the parts of a product where the interface, the API and the database have to agree:
+                  time tracking, checkout, dispatch, migrations. That is where most of my commits are.
                 </p>
               </div>
 
@@ -211,7 +196,7 @@ export function AboutSection() {
                 </Badge>
                 <Badge variant="secondary" className="px-4 py-2 text-sm">
                   <Briefcase className="h-4 w-4 mr-2" />
-                  5+ Years Experience
+                  {yearsOfExperience}+ Years Experience
                 </Badge>
                 <Badge variant="secondary" className="px-4 py-2 text-sm">
                   <GraduationCap className="h-4 w-4 mr-2" />
@@ -222,7 +207,7 @@ export function AboutSection() {
 
             {/* Stats cards - 2 columns */}
             <div className="lg:col-span-2 grid grid-cols-2 gap-4">
-              {achievements.map((item, index) => (
+              {stats.map((item, index) => (
                 <Card 
                   key={index} 
                   className={`group hover:border-primary transition-all duration-300 hover:shadow-lg ${
@@ -253,7 +238,7 @@ export function AboutSection() {
                   className="group hover:border-primary transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                 >
                   <CardContent className="p-6 text-center space-y-3">
-                    <div className="inline-flex p-4 rounded-xl bg-gradient-to-br from-primary/10 to-purple-500/10 text-primary group-hover:from-primary group-hover:to-purple-500 group-hover:text-white transition-all">
+                    <div className="inline-flex p-4 rounded-xl bg-linear-to-br from-primary/10 to-spectrum-3/10 text-primary group-hover:from-primary group-hover:to-spectrum-3 group-hover:text-white transition-all">
                       <value.icon className="h-6 w-6" />
                     </div>
                     <h4 className="font-semibold text-lg">{value.title}</h4>
@@ -340,7 +325,7 @@ export function AboutSection() {
 
           {/* Open Source Mindset */}
           <div className={`mt-20 transition-all duration-700 delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
-            <Card className="bg-gradient-to-br from-primary/5 via-background to-purple-500/5 border-primary/20">
+            <Card className="bg-linear-to-br from-primary/5 via-background to-spectrum-3/5 border-primary/20">
               <CardContent className="p-8 md:p-12">
                 <div className="flex flex-col md:flex-row items-center gap-8">
                   <div className="shrink-0">
@@ -351,15 +336,14 @@ export function AboutSection() {
                   <div className="text-center md:text-left">
                     <h3 className="text-2xl font-bold mb-3">Open Source Contributor</h3>
                     <p className="text-muted-foreground leading-relaxed max-w-2xl">
-                      I believe in the power of open source. Contributing to community projects, 
-                      sharing knowledge through code, and learning from talented developers worldwide. 
-                      Open source has shaped my career, and I'm committed to giving back by contributing 
-                      to projects that make developers' lives easier.
+                      I have worked in the open since 2020, mainly on Ever Gauzy, and on Ever Teams, Ever Demand
+                      and Ever Traduora. I also send fixes to the libraries I depend on, such as
+                      class-validator, ng2-smart-table and ngx-permissions.
                     </p>
                     <div className="flex flex-wrap justify-center md:justify-start gap-2 mt-4">
-                      <Badge variant="secondary">React Ecosystem</Badge>
-                      <Badge variant="secondary">Developer Tools</Badge>
-                      <Badge variant="secondary">Documentation</Badge>
+                      <Badge variant="secondary">Angular</Badge>
+                      <Badge variant="secondary">NestJS</Badge>
+                      <Badge variant="secondary">TypeORM &amp; MikroORM</Badge>
                       <Badge variant="secondary">Bug Fixes</Badge>
                     </div>
                   </div>

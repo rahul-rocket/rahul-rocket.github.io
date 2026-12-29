@@ -1,12 +1,24 @@
+import { site } from "@/lib/site"
+
+/**
+ * `output: export` requires every metadata route to declare that it is
+ * static. These read `process.env` at module scope, which is enough for Next to
+ * treat the route as dynamic and fail the export rather than guess.
+ */
+export const dynamic = "force-static"
+
+/** Emitted as a static robots.txt at the root of the export. */
 export default function robots() {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://rahul.dev"
-  
+  const baseUrl = site.url
+
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/_next/", "/static/"],
+        // "/api/" is gone with the static export — there are no API routes to
+        // hide any more.
+        disallow: ["/_next/", "/static/"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

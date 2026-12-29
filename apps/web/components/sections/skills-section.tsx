@@ -3,127 +3,35 @@
 import { useEffect, useState, useRef } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@portfolio/ui/card"
 import { Badge } from "@portfolio/ui/badge"
-import { 
-  Server, 
-  Database, 
-  GitBranch, 
-  Cloud,
-  Palette,
-  Rocket,
-} from "lucide-react"
+import { Rocket } from "lucide-react"
+import { alsoUsed, skillCategories, skillSpan, skillYears, stackByYear, type Skill } from "@/lib/skills-data"
 
-// Skill categories with their technologies
-const skillCategories = [
-  {
-    title: "Frontend",
-    icon: Palette,
-    color: "from-blue-500 to-cyan-500",
-    bgColor: "bg-blue-500/10",
-    borderColor: "hover:border-blue-500/50",
-    skills: [
-      { name: "React", icon: "⚛️", level: 95 },
-      { name: "Next.js", icon: "▲", level: 92 },
-      { name: "TypeScript", icon: "TS", level: 90 },
-      { name: "Angular", icon: "🅰️", level: 75 },
-      { name: "Tailwind CSS", icon: "🎨", level: 95 },
-    ],
-  },
-  {
-    title: "Backend",
-    icon: Server,
-    color: "from-green-500 to-emerald-500",
-    bgColor: "bg-green-500/10",
-    borderColor: "hover:border-green-500/50",
-    skills: [
-      { name: "Node.js", icon: "🟢", level: 90 },
-      { name: "NestJS", icon: "🐱", level: 85 },
-      { name: "REST APIs", icon: "🔌", level: 92 },
-    ],
-  },
-  {
-    title: "Database",
-    icon: Database,
-    color: "from-purple-500 to-pink-500",
-    bgColor: "bg-purple-500/10",
-    borderColor: "hover:border-purple-500/50",
-    skills: [
-      { name: "PostgreSQL", icon: "🐘", level: 88 },
-      { name: "MongoDB", icon: "🍃", level: 85 },
-      { name: "Supabase", icon: "⚡", level: 80 },
-    ],
-  },
-  {
-    title: "DevOps & Tools",
-    icon: GitBranch,
-    color: "from-orange-500 to-red-500",
-    bgColor: "bg-orange-500/10",
-    borderColor: "hover:border-orange-500/50",
-    skills: [
-      { name: "Git", icon: "📦", level: 95 },
-      { name: "GitHub", icon: "🐙", level: 92 },
-      { name: "Docker", icon: "🐳", level: 80 },
-      { name: "CI/CD", icon: "🔄", level: 82 },
-    ],
-  },
-  {
-    title: "Cloud & Deployment",
-    icon: Cloud,
-    color: "from-indigo-500 to-violet-500",
-    bgColor: "bg-indigo-500/10",
-    borderColor: "hover:border-indigo-500/50",
-    skills: [
-      { name: "Vercel", icon: "▲", level: 90 },
-      { name: "Firebase", icon: "🔥", level: 85 },
-    ],
-  },
-]
+const YEAR_COUNT = skillYears.last - skillYears.first + 1
 
-// All technologies for the floating badges section
-const allTechnologies = [
-  "JavaScript", "TypeScript", "React", "Next.js", "Angular", "Vue.js",
-  "Node.js", "NestJS", "Express", "REST APIs", "GraphQL",
-  "PostgreSQL", "MongoDB", "Redis", "Supabase", "Prisma",
-  "Git", "GitHub", "Docker", "Kubernetes", "CI/CD",
-  "Vercel", "AWS", "Firebase", "Netlify",
-  "Tailwind CSS", "SASS", "CSS3", "HTML5",
-  "Jest", "Cypress", "Testing Library",
-  "Figma", "VS Code", "Linux"
-]
+/** A bar placed on a shared year axis, so its position says when and its length says how long. */
+const SkillBar = ({ skill, delay }: { skill: Skill; delay: number }) => {
+  const [isDrawn, setIsDrawn] = useState(false)
 
-// Skill bar component
-const SkillBar = ({
-  name,
-  icon,
-  level,
-  delay,
-}: {
-  name: string
-  icon: string
-  level: number
-  delay: number
-}) => {
-  const [width, setWidth] = useState(0)
-  
   useEffect(() => {
-    const timer = setTimeout(() => setWidth(level), delay)
+    const timer = setTimeout(() => setIsDrawn(true), delay)
     return () => clearTimeout(timer)
-  }, [level, delay])
+  }, [delay])
+
+  const start = ((skill.from - skillYears.first) / YEAR_COUNT) * 100
+  const width = ((skill.to - skill.from + 1) / YEAR_COUNT) * 100
 
   return (
     <div className="group">
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          <span className="text-lg">{icon}</span>
-          <span className="font-medium text-sm">{name}</span>
-        </div>
-        <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors">
-          {level}%
+      <div className="flex items-center justify-between gap-3 mb-2">
+        <span className="font-medium text-sm">{skill.name}</span>
+        <span className="shrink-0 text-xs text-muted-foreground group-hover:text-primary transition-colors">
+          {skillSpan(skill)}
         </span>
       </div>
-      <div className="h-2 bg-secondary rounded-full overflow-hidden">
-        <div 
-          className="h-full bg-gradient-to-r from-primary to-purple-500 rounded-full transition-all duration-1000 ease-out"
-          style={{ width: `${width}%` }}
+      <div className="h-2 bg-secondary rounded-full overflow-hidden" aria-hidden="true">
+        <div
+          className="h-full bg-linear-to-r from-primary to-spectrum-3 rounded-full transition-all duration-1000 ease-out"
+          style={{ marginLeft: `${start}%`, width: isDrawn ? `${width}%` : "0%" }}
         />
       </div>
     </div>
@@ -164,7 +72,7 @@ export function SkillsSection() {
               Skills & <span className="text-gradient">Technologies</span>
             </h2>
             <p className="text-muted-foreground mt-4 max-w-2xl mx-auto text-lg">
-              A comprehensive toolkit for building modern, scalable web applications
+              The years are the ones I committed code with each, taken from my GitHub history
             </p>
           </div>
 
@@ -188,11 +96,9 @@ export function SkillsSection() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {category.skills.map((skill, skillIndex) => (
-                    <SkillBar 
+                    <SkillBar
                       key={skill.name}
-                      name={skill.name}
-                      icon={skill.icon}
-                      level={skill.level}
+                      skill={skill}
                       delay={isVisible ? (categoryIndex * 100) + (skillIndex * 150) + 300 : 0}
                     />
                   ))}
@@ -201,54 +107,38 @@ export function SkillsSection() {
             ))}
           </div>
 
-          {/* Skill cards grid - Alternative visual */}
+          {/* What the work was built on, by year */}
           <div className={`mb-16 transition-all duration-700 delay-300 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
-            <h3 className="text-2xl font-bold text-center mb-8">Technology Stack</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-              {[
-                { name: "React", icon: "⚛️", color: "hover:bg-blue-500/10 hover:border-blue-500/50" },
-                { name: "Next.js", icon: "▲", color: "hover:bg-gray-500/10 hover:border-gray-500/50" },
-                { name: "TypeScript", icon: "TS", color: "hover:bg-blue-600/10 hover:border-blue-600/50", isText: true },
-                { name: "Angular", icon: "🅰️", color: "hover:bg-red-500/10 hover:border-red-500/50" },
-                { name: "Tailwind", icon: "🎨", color: "hover:bg-cyan-500/10 hover:border-cyan-500/50" },
-                { name: "Node.js", icon: "🟢", color: "hover:bg-green-500/10 hover:border-green-500/50" },
-                { name: "NestJS", icon: "🐱", color: "hover:bg-red-600/10 hover:border-red-600/50" },
-                { name: "REST APIs", icon: "🔌", color: "hover:bg-purple-500/10 hover:border-purple-500/50" },
-                { name: "PostgreSQL", icon: "🐘", color: "hover:bg-blue-700/10 hover:border-blue-700/50" },
-                { name: "MongoDB", icon: "🍃", color: "hover:bg-green-600/10 hover:border-green-600/50" },
-                { name: "Supabase", icon: "⚡", color: "hover:bg-emerald-500/10 hover:border-emerald-500/50" },
-                { name: "Git", icon: "📦", color: "hover:bg-orange-500/10 hover:border-orange-500/50" },
-                { name: "GitHub", icon: "🐙", color: "hover:bg-gray-600/10 hover:border-gray-600/50" },
-                { name: "Docker", icon: "🐳", color: "hover:bg-blue-500/10 hover:border-blue-500/50" },
-                { name: "CI/CD", icon: "🔄", color: "hover:bg-yellow-500/10 hover:border-yellow-500/50" },
-                { name: "Vercel", icon: "▲", color: "hover:bg-gray-500/10 hover:border-gray-500/50" },
-                { name: "Firebase", icon: "🔥", color: "hover:bg-orange-500/10 hover:border-orange-500/50" },
-                { name: "AWS", icon: "☁️", color: "hover:bg-orange-600/10 hover:border-orange-600/50" },
-              ].map((tech) => (
-                <Card 
-                  key={tech.name}
-                  className={`group cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:shadow-lg ${tech.color}`}
-                >
-                  <CardContent className="p-4 flex flex-col items-center justify-center text-center gap-2">
-                    {tech.isText ? (
-                      <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-sm group-hover:scale-110 transition-transform">
-                        {tech.icon}
+            <h3 className="text-2xl font-bold text-center mb-8">My Stack by Year</h3>
+            <ol className="grid md:grid-cols-2 gap-6">
+              {stackByYear.map((period) => (
+                <li key={period.years}>
+                  <Card className="h-full hover:border-primary transition-colors">
+                    <CardContent className="p-6">
+                      <Badge variant="outline" className="mb-3">
+                        {period.years}
+                      </Badge>
+                      <h4 className="text-lg font-semibold">{period.title}</h4>
+                      <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{period.description}</p>
+                      <div className="flex flex-wrap gap-2 mt-4">
+                        {period.stack.map((tech) => (
+                          <Badge key={tech} variant="secondary">
+                            {tech}
+                          </Badge>
+                        ))}
                       </div>
-                    ) : (
-                      <span className="text-3xl group-hover:scale-110 transition-transform">{tech.icon}</span>
-                    )}
-                    <span className="text-sm font-medium">{tech.name}</span>
-                  </CardContent>
-                </Card>
+                    </CardContent>
+                  </Card>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
 
           {/* All technologies cloud */}
           <div className={`transition-all duration-700 delay-400 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
-            <h3 className="text-2xl font-bold text-center mb-8">All Technologies</h3>
+            <h3 className="text-2xl font-bold text-center mb-8">Also Used</h3>
             <div className="flex flex-wrap justify-center gap-3">
-              {allTechnologies.map((tech, index) => (
+              {alsoUsed.map((tech, index) => (
                 <Badge
                   key={tech}
                   variant="secondary"
@@ -265,13 +155,13 @@ export function SkillsSection() {
 
           {/* Bottom CTA */}
           <div className={`mt-16 text-center transition-all duration-700 delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
-            <Card className="bg-gradient-to-br from-primary/5 via-background to-purple-500/5 border-primary/20 inline-block">
+            <Card className="bg-linear-to-br from-primary/5 via-background to-spectrum-3/5 border-primary/20 inline-block">
               <CardContent className="p-8">
                 <Rocket className="h-10 w-10 text-primary mx-auto mb-4" />
                 <h3 className="text-xl font-bold mb-2">Always Learning</h3>
                 <p className="text-muted-foreground max-w-md">
-                  Technology evolves rapidly, and so do I. Currently exploring AI/ML integration 
-                  and advanced cloud architectures to build smarter applications.
+                  Lately that means LLM features inside real products: provider adapters,
+                  validated output, and background jobs that can fail safely.
                 </p>
               </CardContent>
             </Card>
