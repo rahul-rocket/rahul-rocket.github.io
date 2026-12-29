@@ -45,6 +45,13 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# Read by BOTH builds. The Apps Script web app that emails contact form messages
+# (scripts/contact-mailer/README.md). It is public by design, so it is a literal
+# here and not a secret. Empty means both forms open the visitor's mail client
+# with the message filled in instead.
+env:
+  NEXT_PUBLIC_CONTACT_ENDPOINT: ""
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -90,11 +97,6 @@ jobs:
           # publishing a post is a deploy, not a database write.
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           NEXT_PUBLIC_BASE_URL: https://rahul-rocket.github.io
-          # Third-party form endpoint for the contact section. Unset means the
-          # form composes a mailto: instead of POSTing — it still works, it just
-          # hands off to the reader's mail client. There is no /api/contact on a
-          # static export.
-          NEXT_PUBLIC_CONTACT_ENDPOINT: ${{ secrets.CONTACT_ENDPOINT }}
           # The landing page's contribution graph comes from GitHub's GraphQL
           # API, which always requires a token. Unset means the section renders
           # the profile without the heatmap rather than failing the build — see
@@ -147,4 +149,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

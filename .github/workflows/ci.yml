@@ -54,6 +54,10 @@ jobs:
         # ESLint in apps/web and packages/*, Biome in apps/web-v2.
         run: pnpm lint
 
+      - name: Test the contact form mailer
+        # Deployed by hand to Google Apps Script, so this is its only gate.
+        run: pnpm contact-mailer:test
+
       - name: Build V1 (apps/web)
         # No secrets on PRs: /blog falls back to the seeded posts, the contact
         # form to mailto:, and the contribution graph is omitted. All three are

@@ -1,27 +1,63 @@
-import { site } from "@/lib/site"
-
 /**
- * FormSubmit (formsubmit.co) -- a form-to-email relay. The browser POSTs the
- * message there and it is emailed to `site.email`, so this static export still
- * has no server and no database of its own, and there is no account or API key
- * to manage: the endpoint is the address.
+ * Where the contact form posts: a Google Apps Script web app that emails the
+ * message to the owner. Source and setup: scripts/contact-mailer/.
  *
- * The first message to a new address is held while FormSubmit emails the owner
- * a one-time activation link; until it is clicked, every submission is refused.
+ * Empty (the default everywhere but the deploy workflow) means there is nowhere
+ * to post, and the form becomes a composer that opens the visitor's mail client
+ * with the message filled in.
+ *
+ * `NEXT_PUBLIC_` is required, since this is read in the browser. The URL is
+ * public either way.
  */
-export const FORM_RELAY_ENDPOINT = `https://formsubmit.co/ajax/${encodeURIComponent(site.email)}`
+export const CONTACT_ENDPOINT = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || ""
+
+export type RelayField = "name" | "email" | "message"
+
+export type RelayResult =
+  | { status: "sent" }
+  | { status: "rate-limited" }
+  | { status: "failed"; errors: Partial<Record<RelayField, string>> }
 
 /**
- * Did the relay actually accept the message? `response.ok` is not the answer:
- * FormSubmit replies 200 with `{ "success": "false" }` (a string) while the
- * form awaits activation, so reading the status alone would tell a visitor
- * their message was sent while it was being discarded.
+ * Post a submission and report what actually happened to it.
+ *
+ * The body is form-encoded, NOT JSON: a JSON content type triggers a CORS
+ * preflight, and Apps Script cannot answer one.
  */
-export function relayAccepted(ok: boolean, payload: unknown): boolean {
-  if (!ok) return false
-  // Only an EXPLICIT refusal counts as one. A custom Formspree-shaped endpoint
-  // may answer 2xx with no `success` field, or with no JSON body at all.
-  if (typeof payload !== "object" || payload === null) return true
-  const success = (payload as { success?: unknown }).success
-  return success !== false && success !== "false"
+export async function sendToRelay(
+  fields: Record<RelayField | "_honey", string>
+): Promise<RelayResult> {
+  try {
+    const response = await fetch(`${CONTACT_ENDPOINT}?format=json`, {
+      method: "POST",
+      body: new URLSearchParams(fields),
+    })
+    const payload: unknown = await response.json()
+    return readRelayReply(response.ok, payload)
+  } catch {
+    // Offline, blocked, or an HTML error page from Google instead of JSON.
+    return { status: "failed", errors: {} }
+  }
+}
+
+/**
+ * Apps Script answers 200 to everything, refusals included, so the status code
+ * says nothing about delivery. Only an explicit `success: true` counts as sent.
+ */
+function readRelayReply(ok: boolean, payload: unknown): RelayResult {
+  if (!ok || typeof payload !== "object" || payload === null) {
+    return { status: "failed", errors: {} }
+  }
+  const { success, reason, errors } = payload as Record<string, unknown>
+  if (success === true) return { status: "sent" }
+  if (reason === "rate-limited") return { status: "rate-limited" }
+
+  const collected: Partial<Record<RelayField, string>> = {}
+  if (typeof errors === "object" && errors !== null) {
+    for (const field of ["name", "email", "message"] as const) {
+      const message = (errors as Record<string, unknown>)[field]
+      if (typeof message === "string") collected[field] = message
+    }
+  }
+  return { status: "failed", errors: collected }
 }

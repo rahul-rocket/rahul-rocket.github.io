@@ -24,6 +24,7 @@
     "web-v2:check-types": "turbo run check-types --filter=web-v2",
     "web-v2:test": "turbo run test --filter=web-v2",
     "web-v2:verify": "turbo run check:export check:links --filter=web-v2",
+    "contact-mailer:test": "node --test scripts/contact-mailer/Code.test.mjs",
     "pages:build": "turbo run build --filter=web --filter=web-v2 && node scripts/assemble-pages.mjs",
     "pages:assemble": "node scripts/assemble-pages.mjs",
     "pages:lighthouse": "pnpm --filter web-v2 exec lhci autorun --config=../../lighthouserc.json",
