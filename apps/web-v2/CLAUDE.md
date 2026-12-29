@@ -38,7 +38,7 @@ The app itself is unchanged — same source, same content, same configs, same
   machine-enforced — follow them by hand. The looser root `.npmrc` also means
   peer-dependency conflicts no longer fail the install.
 - **This app now deploys, and it deploys to a SUBDIRECTORY.** The monorepo root
-  has `.github/workflows/deploy-pages.yml`: every push to `develop` builds both
+  has `.github/workflows/deploy-pages.yml`: every push to `master` builds both
   apps and publishes one Pages artifact with `apps/web` at the apex and this app
   under **`/v2/`**. `basePath` is `/v2`, `site.url` is
   `https://rahul-rocket.github.io/v2`, and `site.basePath` carries the prefix on
@@ -52,6 +52,10 @@ The app itself is unchanged — same source, same content, same configs, same
     `next build` and prefixes every site-absolute URL in the export. It is part
     of `pnpm build`. Without it, clicking "About" leaves this application and
     lands on the apex one, which is a *different site* — not a 404.
+    `next dev` never runs that script, so `next.config.mjs` adds a **dev-server-only**
+    307 from any unprefixed path to `/v2/...` (gated on `PHASE_DEVELOPMENT_SERVER`;
+    the export build carries no redirects). Open the app at
+    `http://localhost:3001/v2/`.
   - **The prefix is duplicated in four places and must not drift**: `basePath`
     in next.config.mjs, `site.basePath` in `src/config/site.ts`, and the
     `BASE_PATH` constants in `scripts/apply-base-path.mjs`,
@@ -295,8 +299,15 @@ Nineteen consequences that read as bugs if you do not know them:
   Freshness is answered by the `verify` job in `deploy-pages.yml`, which fails
   when the live site is not serving the deployed commit — not by a line that
   reads as abandonment the first month nothing changes.
+- **The contact form posts to a Google Apps Script mailer** —
+  `contactFormEndpoints()` in `src/config/site.ts`, set by
+  `NEXT_PUBLIC_CONTACT_ENDPOINT` in the deploy workflow; source and setup in
+  `scripts/contact-mailer/` at the repo root. Apps Script answers 200 to
+  everything, so success is read from the body (`features/contact/lib/relay.ts`),
+  never from the status code. It cannot answer a CORS preflight, so never send
+  it JSON or a custom header. The composer mode below is for an empty endpoint.
 - **The contact form renders with no endpoint configured, and is a composer
-  then.** `site.formspreeEndpoint` empty means submitting hands the finished
+  then.** An empty endpoint means submitting hands the finished
   message to the reader's own mail client rather than POSTing it: nothing is
   transmitted by the page, so nothing can be silently discarded by it. The
   button says "Compose this message" and is `data-js-only` in that mode only,
