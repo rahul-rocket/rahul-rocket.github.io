@@ -15,6 +15,7 @@ pnpm check-types      # must pass before you call a change done
 pnpm build            # must pass before you call a change done
 pnpm lint
 pnpm test             # web-v2's Vitest suite (web has no tests)
+pnpm contact-mailer:test  # the contact form's Apps Script mailer
 ```
 
 **Every script is a Turborepo task**, so a per-app script is `--filter` over the
@@ -48,7 +49,7 @@ pnpm pages:serve      # assemble, then serve the whole artifact on :4318
 
 ## Deployment
 
-Both apps publish to **one** GitHub Pages site from `develop`, via
+Both apps publish to **one** GitHub Pages site from `master`, via
 [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml):
 
 | Source | URL | Output |
@@ -107,11 +108,11 @@ crosses the boundary: both must pin the **same `@types/react`/`@types/react-dom`
 - `apps/web/.env` is git-ignored; copy `apps/web/.env.example`. With `DATABASE_URL` unset,
   `/blog` falls back to the seeded posts in `lib/posts.ts` and the build still succeeds.
 - **`apps/web` has no API routes.** A static export cannot accept a POST, so `/api/contact`,
-  `/api/posts` and `lib/rate-limit.ts` are gone. The contact form POSTs to FormSubmit, a
-  form-to-email relay (`lib/contact-relay.ts`), unless `NEXT_PUBLIC_CONTACT_ENDPOINT` names
-  another endpoint or is `mailto` (prefilled mail-client handoff). FormSubmit answers 200 with
-  `success: "false"` until its one-time activation email is clicked, so success is read from
-  the body. `apps/web-v2` uses the same relay. Do not add a `route.ts` here without also
+  `/api/posts` and `lib/rate-limit.ts` are gone. The contact form (like `web-v2`'s) POSTs to a
+  Google Apps Script mailer, [scripts/contact-mailer](scripts/contact-mailer/README.md), at
+  `NEXT_PUBLIC_CONTACT_ENDPOINT`, which only the deploy workflow sets; empty means a prefilled
+  mail-client handoff. Apps Script answers 200 to everything, so success is read from the body,
+  and it cannot answer a CORS preflight, so never send it JSON. Do not add a `route.ts` here without also
   removing `output: 'export'`.
   The one shape the export does support is a build-time GET (`dynamic = 'force-static'` plus
   `generateStaticParams`), written to `out/` as a plain file — that is how

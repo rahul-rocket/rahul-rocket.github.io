@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.5.8/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
 	"vcs": {
 		"enabled": true,
 		"clientKind": "git",
@@ -15,7 +15,8 @@
 			"!pnpm-lock.yaml",
 			"!yarn.lock",
 			"!public/manifest.json",
-			"!design"
+			"!design",
+			"!**/*.md"
 		]
 	},
 	"formatter": {

@@ -153,6 +153,8 @@ function card({ eyebrow, title, description }) {
 			style: {
 				width: '1200px',
 				height: '630px',
+				// satori >= 0.30 adds padding outside width/height without this, which pushes the footer off the card.
+				boxSizing: 'border-box',
 				display: 'flex',
 				flexDirection: 'column',
 				justifyContent: 'space-between',

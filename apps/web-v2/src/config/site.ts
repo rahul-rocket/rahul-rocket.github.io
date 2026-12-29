@@ -122,24 +122,20 @@ export function contactEmail(): string {
 }
 
 /**
- * C-01 — where the contact form posts. FormSubmit (formsubmit.co): a
- * form-to-email relay, so the site still has no server and no database of its
- * own, and the author needs no account or key — the endpoint is the address.
+ * C-01 — where the contact form posts: a Google Apps Script web app that emails
+ * the message to the author. Its source and setup are in
+ * `scripts/contact-mailer/` at the repo root.
  *
- * Two URLs because there are two submit paths. `action` is the plain endpoint
- * a no-JavaScript POST lands on (FormSubmit answers with its own thank-you
- * page); `ajax` is the JSON variant the enhanced form fetches.
+ * Empty strings when `NEXT_PUBLIC_CONTACT_ENDPOINT` is unset, which puts the
+ * form in composer mode. Only the deploy workflow sets it.
  *
- * ACTIVATION: the first message to a new address is held, and FormSubmit
- * emails the owner a one-time link to confirm the form. Until that link is
- * clicked every submission reports failure — see `relayAccepted`.
+ * Two URLs because there are two submit paths. `action` is where a
+ * no-JavaScript POST lands, and answers with a readable page; `ajax` asks the
+ * same script for JSON.
  */
 export function contactFormEndpoints(): { action: string; ajax: string } {
-	const email = encodeURIComponent(contactEmail())
-	return {
-		action: `https://formsubmit.co/${email}`,
-		ajax: `https://formsubmit.co/ajax/${email}`,
-	}
+	const action = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT ?? ''
+	return { action, ajax: action && `${action}?format=json` }
 }
 
 /**
@@ -149,9 +145,11 @@ export function contactFormEndpoints(): { action: string; ajax: string } {
  * with no endpoint configured, and it is also the primary path offered to
  * anyone who would rather use their own mail client. Both halves are encoded,
  * because an unencoded newline or ampersand truncates the body silently.
+ * `encodeURIComponent` and not `URLSearchParams`, which writes a space as `+`
+ * and mail clients then show the plus signs.
  */
 export function mailtoHref(subject: string, body?: string): string {
-	const params = new URLSearchParams({ subject })
-	if (body) params.set('body', body)
-	return `mailto:${contactEmail()}?${params.toString()}`
+	const query = [`subject=${encodeURIComponent(subject)}`]
+	if (body) query.push(`body=${encodeURIComponent(body)}`)
+	return `mailto:${contactEmail()}?${query.join('&')}`
 }
