@@ -5,7 +5,7 @@ import { LegalPage } from "@/components/legal/legal-page"
 export const metadata: Metadata = {
   title: "Cookie Policy",
   description:
-    "What this site stores in your browser: a single theme preference, and no tracking cookies.",
+    "What this site stores in your browser — a single theme preference — and what the embedded Google Map may set.",
   alternates: { canonical: "/cookies" },
 }
 
@@ -13,20 +13,22 @@ export default function CookiesPage() {
   return (
     <LegalPage
       title="Cookie Policy"
-      updated="13 August 2026"
+      updated="29 December 2026"
       intro={
         <p>
-          Short version: this site sets no cookies at all. It stores one value in
-          your browser — which colour theme you picked — and that value never
-          leaves your device.
+          Short version: this site sets no cookies of its own. It stores one
+          value in your browser — which colour theme you picked — and that value
+          never leaves your device. The Google Map on the contact page is
+          Google&apos;s content, and Google may set cookies when it loads.
         </p>
       }
     >
       <h2>1. Cookies</h2>
       <p>
-        None are set by this site. There is no analytics, no advertising
-        network, no consent banner, and no cross-site tracking, because there is
-        nothing to consent to. That is also why you were never asked.
+        None are set by this site itself. There is no analytics, no advertising
+        network, and no consent banner. The exception to watch for is the
+        embedded map described below, which is served by Google and governed by
+        Google&apos;s cookie policy.
       </p>
 
       <h2>2. What is stored locally</h2>
@@ -56,6 +58,12 @@ export default function CookiesPage() {
         images from Unsplash. Those hosts see the request itself, and may set
         their own cookies according to their policies. Blocking them affects
         only whether those images appear.
+      </p>
+      <p>
+        The <a href="/contact">contact page</a> also embeds a map from{" "}
+        <code>google.com</code>. It loads as you scroll near it, and Google sees
+        that request and may set or read its own cookies. Blocking it affects
+        only the map.
       </p>
 
       <h2>4. Changes</h2>

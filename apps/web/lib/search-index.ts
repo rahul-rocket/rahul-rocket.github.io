@@ -85,7 +85,7 @@ export const legalItems: SearchItem[] = [
   {
     href: "/cookies",
     label: "Cookie Policy",
-    description: "No cookies — one stored theme preference",
+    description: "One stored theme preference, and the embedded map",
     keywords: ["cookies", "storage", "tracking", "consent"],
   },
   {

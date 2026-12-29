@@ -73,6 +73,11 @@ export default function PrivacyPage() {
           transmitted by the page.
         </li>
         <li>
+          <strong>Google Maps</strong> supplies the map embedded on the contact
+          page. Your browser requests it from Google, which sees that request and
+          may set its own cookies under Google&apos;s privacy policy.
+        </li>
+        <li>
           <strong>Image hosts</strong> such as Unsplash serve some illustrative
           images and therefore see the request for them.
         </li>
@@ -90,8 +95,9 @@ export default function PrivacyPage() {
         You can ask me to delete any correspondence you have sent, and I will.
         Write to{" "}
         <a href="mailto:rahulrathore576@gmail.com">rahulrathore576@gmail.com</a>.
-        Blocking third-party requests in your browser will stop the avatar and
-        remote images loading; the rest of the site works normally without them.
+        Blocking third-party requests in your browser will stop the avatar,
+        remote images and map loading; the rest of the site works normally
+        without them.
       </p>
 
       <h2>6. Changes</h2>

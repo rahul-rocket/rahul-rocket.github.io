@@ -85,6 +85,10 @@ const socialLinks = [
 /** The one copy of the address, from lib/site.ts. */
 const CONTACT_EMAIL = site.email
 
+const MAP_EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent(
+  `${site.location.locality}, ${site.location.region}, ${site.location.country}`
+)}&z=11&output=embed`
+
 interface ContactFormData {
   name: string
   email: string
@@ -569,28 +573,19 @@ export function ContactSection() {
             </div>
           </div>
 
-          {/* Map or Additional CTA */}
+          {/* Map and closing CTA */}
           <div className="mt-16">
             <Card className="overflow-hidden">
               <div className="grid md:grid-cols-2">
-                {/* Map placeholder */}
-                <div className="relative h-64 md:h-auto bg-secondary">
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center">
-                      <MapPin className="h-12 w-12 text-primary mx-auto mb-4" />
-                      <h3 className="font-semibold text-lg">Ahmedabad, Gujarat</h3>
-                      <p className="text-muted-foreground">India</p>
-                      <Button variant="outline" size="sm" className="mt-4" asChild>
-                        <a
-                          href="https://maps.google.com/?q=Ahmedabad,India"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          View on Google Maps
-                        </a>
-                      </Button>
-                    </div>
-                  </div>
+                {/* City-level map. `output=embed` needs no API key. */}
+                <div className="relative h-72 md:h-auto md:min-h-80 bg-secondary">
+                  <iframe
+                    src={MAP_EMBED_URL}
+                    title="Google Map of Ahmedabad, Gujarat, India"
+                    className="absolute inset-0 h-full w-full border-0"
+                    loading="lazy"
+                    allowFullScreen
+                  />
                 </div>
 
                 {/* Quick contact info */}
