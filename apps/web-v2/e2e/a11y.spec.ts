@@ -22,17 +22,6 @@ import { allRoutes, themes } from './routes'
  */
 
 /**
- * label-content-name-mismatch is OFF for now. axe-core 4.14 promoted it from
- * experimental, so it was never enforced here before. It does apply: the theme
- * toggle is named "Dark theme" while showing "Light", and the search trigger is
- * named "Search" while also showing its shortcut. Fixing that changes wording a
- * reader sees or hears, so it is tracked apart from the dependency bump.
- */
-function axeBuilder(page: Page) {
-	return new AxeBuilder({ page }).disableRules(['label-content-name-mismatch'])
-}
-
-/**
  * Drive the theme through the real control, not `document.documentElement`.
  *
  * F1-09 made this possible and it is a materially stronger test: poking the
@@ -82,7 +71,7 @@ test.describe('accessibility', () => {
 				await page.goto(route.path)
 				await setTheme(page, theme)
 
-				const results = await axeBuilder(page)
+				const results = await new AxeBuilder({ page })
 					.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
 					.analyze()
 
@@ -131,7 +120,7 @@ for (const theme of themes) {
 		await page.getByTestId('palette-trigger').click()
 		await expect(page.getByTestId('command-palette')).toBeVisible()
 
-		const results = await axeBuilder(page)
+		const results = await new AxeBuilder({ page })
 			.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
 			.analyze()
 
@@ -151,7 +140,7 @@ for (const theme of themes) {
 		await page.getByTestId('menu-trigger').click()
 		await expect(page.getByTestId('menu-sheet')).toBeVisible()
 
-		const results = await axeBuilder(page)
+		const results = await new AxeBuilder({ page })
 			.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
 			.analyze()
 
