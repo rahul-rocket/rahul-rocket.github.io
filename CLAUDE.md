@@ -51,7 +51,7 @@ pnpm pages:lighthouse # Lighthouse over _pages/: same pages of V1 and V2, side b
 
 ## Deployment
 
-Both apps publish to **one** GitHub Pages site from `develop`, via
+Both apps publish to **one** GitHub Pages site from `master`, via
 [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml):
 
 | Source | URL | Output |

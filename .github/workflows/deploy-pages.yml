@@ -24,9 +24,10 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [develop]
+    branches: [master]
   # Manual runs, for re-publishing an unchanged tree (a reverted repository
-  # setting, an expired deployment) without an empty commit.
+  # setting, an expired deployment) without an empty commit. A run dispatched
+  # from any branch but master builds and gates, but does not deploy.
   workflow_dispatch:
 
 permissions:
@@ -68,10 +69,10 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          # apps/web-v2 declares `engines: node >=22.11 <23` and its @types/node
+          # apps/web-v2 declares `engines: node >=22.12 <23` and its @types/node
           # is pinned to 22.x on purpose (see apps/web-v2/CLAUDE.md §0), so the
           # runtime here must be 22.x. apps/web is compatible with it.
-          node-version: 22.11.0
+          node-version: 22.12.0
           cache: pnpm
 
       - name: Install dependencies
@@ -143,6 +144,9 @@ jobs:
     # app fails to build" requirement: this job cannot start unless every step
     # above succeeded.
     needs: build
+    # The push trigger is already limited to master; this covers
+    # workflow_dispatch, which can be run from any branch.
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

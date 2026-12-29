@@ -1,6 +1,6 @@
 # Pull-request checks.
 #
-# deploy-pages.yml only runs on push to develop, and it publishes. Without this
+# deploy-pages.yml only runs on push to master, and it publishes. Without this
 # workflow the first automated check of any change is the production deploy.
 # This runs the same gates as that workflow's `build` job (plus lint) on every
 # PR into develop, and never deploys: it has read-only permissions and no
@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           # Must match deploy-pages.yml: apps/web-v2 requires Node 22.x.
-          node-version: 22.11.0
+          node-version: 22.12.0
           cache: pnpm
 
       - name: Install dependencies

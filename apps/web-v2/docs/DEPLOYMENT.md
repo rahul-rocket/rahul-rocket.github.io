@@ -104,10 +104,8 @@ does not race the first.
 via `workflow_dispatch`. (The nightly cron of §6 is not wired up yet — it has
 nothing to refresh until build-time GitHub data and scheduled posts exist.)
 
-`workflow_dispatch` builds and publishes whichever ref it is dispatched on,
-which is what makes it the re-deploy path in §8 — and also means dispatching it
-from `develop` publishes `develop`. Dispatch from `master` unless you mean not
-to.
+`workflow_dispatch` is the re-deploy path in §8. Only `master` publishes: a run
+dispatched from any other ref builds and gates, then skips the `deploy` job.
 
 The legacy `deploy.yml` is gone, deleted in the same change that pointed this
 workflow at `master`. It never produced a successful run (§1), and leaving a

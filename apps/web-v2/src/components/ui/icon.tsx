@@ -124,6 +124,7 @@ export function Icon({
  * viewBox, stroke weight, or size scale.
  */
 export function createIcon(displayName: string, paths: ReactNode) {
+	// biome-ignore lint/correctness/noComponentHookFactories: only ever called at module level (icons.tsx), so each component has a stable identity.
 	function IconComponent(props: Omit<IconProps, 'children'>) {
 		return <Icon {...props}>{paths}</Icon>
 	}
