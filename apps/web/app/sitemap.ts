@@ -11,8 +11,6 @@ import { site } from "@/lib/site"
 export const dynamic = "force-static"
 
 export default async function sitemap() {
-  // The apex of the Pages site. `apps/web-v2` publishes its own sitemap at
-  // /v2/sitemap.xml and its routes are deliberately absent from this one.
   const baseUrl = site.url
   
   // Get all project slugs

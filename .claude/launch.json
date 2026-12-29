@@ -12,12 +12,6 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter=web", "exec", "serve", "out", "-l", "4320"],
       "port": 4320
-    },
-    {
-      "name": "web-v2",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["web-v2:dev"],
-      "port": 3001
     }
   ]
 }

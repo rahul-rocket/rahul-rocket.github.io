@@ -12,5 +12,3 @@ insurance rather than a load-bearing part of the build. It stays because the
 protection costs nothing and the failure it prevents is both total and
 misdiagnosable, and because a switch back to branch-based publishing would
 otherwise reintroduce it silently.
-
-apps/web-v2/public/.nojekyll is the same file for the same reason.
