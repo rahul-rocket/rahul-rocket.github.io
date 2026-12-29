@@ -31,7 +31,7 @@ export const pageItems: SearchItem[] = [
     href: "/skills",
     label: "Skills",
     description: "Languages, frameworks and tools",
-    keywords: ["stack", "tech", "react", "next", "typescript", "node"],
+    keywords: ["stack", "tech", "react", "next", "angular", "typescript", "node", "nestjs", "dotnet"],
   },
   {
     href: "/experience",

@@ -10,16 +10,16 @@ const services = [
     icon: Layers,
     title: "Frontend engineering",
     description:
-      "Accessible, responsive interfaces in React and Next.js — typed end to end, styled with Tailwind, and built to stay maintainable as the product grows.",
-    highlights: ["React & Next.js", "TypeScript", "Design systems"],
+      "Accessible, responsive interfaces in React, Next.js and Angular — typed end to end, styled with Tailwind, and built to stay maintainable as the product grows.",
+    highlights: ["React & Next.js", "Angular", "TypeScript"],
     accent: "from-spectrum-1 to-spectrum-2",
   },
   {
     icon: Server,
     title: "Backend & APIs",
     description:
-      "Node.js and NestJS services with well-modelled Postgres and MongoDB schemas, clean boundaries, and REST APIs that are pleasant to consume.",
-    highlights: ["Node.js & NestJS", "PostgreSQL", "REST APIs"],
+      "NestJS services and ASP.NET Core APIs on well-modelled Postgres and MySQL schemas, with clean boundaries and migrations that ship safely.",
+    highlights: ["NestJS", "ASP.NET Core", "PostgreSQL"],
     accent: "from-spectrum-2 to-spectrum-3",
   },
   {

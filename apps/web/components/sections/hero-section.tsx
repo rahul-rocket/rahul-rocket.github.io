@@ -12,8 +12,9 @@ const techStack = [
   { name: "React", color: "bg-spectrum-1/10 text-foreground border-spectrum-1/20" },
   { name: "Next.js", color: "bg-muted text-foreground border-border" },
   { name: "TypeScript", color: "bg-spectrum-2/10 text-foreground border-spectrum-2/20" },
-  { name: "Backend", color: "bg-spectrum-3/10 text-foreground border-spectrum-3/20" },
-  { name: "APIs", color: "bg-spectrum-1/10 text-foreground border-spectrum-1/20" },
+  { name: "Angular", color: "bg-spectrum-3/10 text-foreground border-spectrum-3/20" },
+  { name: "NestJS", color: "bg-spectrum-1/10 text-foreground border-spectrum-1/20" },
+  { name: ".NET", color: "bg-muted text-foreground border-border" },
 ]
 
 /** Stagger slot for the CSS `hero-rise` entrance. */

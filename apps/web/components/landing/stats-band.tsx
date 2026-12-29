@@ -1,6 +1,6 @@
 import { Briefcase, Code2, Rocket, Users } from "lucide-react"
 
-import { experiences } from "@/lib/experience-data"
+import { teamCount, technologyCount, yearsOfExperience } from "@/lib/experience-data"
 import { projectsData } from "@/lib/projects-data"
 
 /**
@@ -8,10 +8,6 @@ import { projectsData } from "@/lib/projects-data"
  * drift away from the /experience and /projects pages.
  */
 const projectCount = Object.keys(projectsData).length
-const technologyCount = new Set(
-  experiences.flatMap((experience) => experience.technologies)
-).size
-const yearsOfExperience = new Date().getFullYear() - 2019
 
 const stats = [
   {
@@ -26,13 +22,13 @@ const stats = [
   },
   {
     icon: Code2,
-    value: `${technologyCount}+`,
+    value: `${technologyCount}`,
     label: "Technologies worked with",
   },
   {
     icon: Users,
-    value: `${experiences.length}`,
-    label: "Teams contributed to",
+    value: `${teamCount}`,
+    label: "Companies and clients",
   },
 ]
 

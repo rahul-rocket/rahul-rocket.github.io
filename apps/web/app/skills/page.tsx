@@ -5,7 +5,7 @@ import { SkillsSection } from '@/components/sections/skills-section'
 export const metadata: Metadata = {
   title: 'Skills',
   description:
-    'The languages, frameworks and tools Rahul works with — React, Next.js, TypeScript, Node.js, NestJS, PostgreSQL and more.',
+    'The languages, frameworks and tools Rahul works with — TypeScript, Angular, NestJS, React, Next.js, .NET, PostgreSQL and more, by year.',
   alternates: { canonical: '/skills' },
 }
 

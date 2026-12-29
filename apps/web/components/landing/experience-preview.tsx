@@ -7,7 +7,7 @@ import { Card, CardContent } from "@portfolio/ui/card"
 import { SectionHeading } from "@/components/landing/section-heading"
 import { experiences } from "@/lib/experience-data"
 
-// `experiences` is newest-first; the landing page shows the three most recent
+// `experiences` puts current work first; the landing page shows the first three
 // roles and /experience carries the full history.
 const recentRoles = experiences.slice(0, 3)
 
@@ -22,7 +22,7 @@ export function ExperiencePreview() {
               Where I&apos;ve <span className="text-gradient">worked</span>
             </>
           }
-          description="From a first junior role in 2019 to leading a team today — the short version."
+          description="Open source, client products and independent work — the short version."
         />
 
         <ol className="max-w-3xl mx-auto space-y-6">
