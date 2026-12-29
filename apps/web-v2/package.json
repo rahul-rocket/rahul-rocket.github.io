@@ -5,7 +5,7 @@
 	"type": "module",
 	"homepage": "https://rahul-rocket.github.io",
 	"engines": {
-		"node": ">=22.11.0 <23"
+		"node": ">=22.12.0 <23"
 	},
 	"scripts": {
 		"dev": "next dev --port 3001",

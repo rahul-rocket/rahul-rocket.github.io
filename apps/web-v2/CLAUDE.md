@@ -28,7 +28,7 @@ The app itself is unchanged — same source, same content, same configs, same
   `AGENTS.md`. **React itself is now 19.3.0**, matching `apps/web`, so the runtime
   and its types are back in step.
 - **`@types/node` is pinned to 22.20.1 and stays on 22.x deliberately**, even
-  though `apps/web` is on 26.x. `engines` requires Node `>=22.11 <23`; typing the
+  though `apps/web` is on 26.x. `engines` requires Node `>=22.12 <23`; typing the
   Node 26 API surface here would let code compile that crashes on the runtime
   this app actually declares. 22.20.1 is also the floor Vite 7 asks for
   (`>=22.12.0`). This is the one place the two apps are pinned apart on purpose.
