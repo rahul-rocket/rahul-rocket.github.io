@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from 'react'
 import { mailtoHref } from '@/config/site'
+import { relayAccepted } from './lib/relay'
 
 /**
  * C-01/C-02/C-03 — the contact form. docs/WEBSITE_STRUCTURE.md §4.12,
@@ -82,17 +83,21 @@ function validate(values: {
 
 export function ContactForm({
 	endpoint,
+	ajaxEndpoint,
 	fallbackHref,
 	subject,
 }: {
 	/**
-	 * The third-party POST target. Empty or absent puts the form in composer
-	 * mode — see the header. `site.formspreeEndpoint` is the only caller.
+	 * The third-party POST target for the no-JavaScript path. Empty or absent
+	 * puts the form in composer mode — see the header. The contact page passes
+	 * `contactFormEndpoints()` from `config/site.ts`.
 	 */
 	endpoint?: string
-	/** The `mailto:` used when the endpoint fails. Built in `config/site.ts`. */
+	/** The JSON variant of `endpoint`, fetched by the enhanced form. */
+	ajaxEndpoint?: string
+	/** The prompt-filled `mailto:`, offered if no mail client opened. */
 	fallbackHref: string
-	/** Subject line for the composed message in mailto mode. */
+	/** Subject line of a message composed in the reader's own mail client. */
 	subject: string
 }) {
 	// One name for the branch, read in five places below. A bare `!endpoint`
@@ -128,6 +133,19 @@ export function ContactForm({
 		if (touched[field]) setErrors(validate(next))
 	}
 
+	/** The message as typed, ready to send from the reader's own mail client. */
+	function composedHref(): string {
+		return mailtoHref(
+			subject,
+			[
+				values.message.trim(),
+				'',
+				'—',
+				`${values.name.trim()} · ${values.email.trim()}`,
+			].join('\n'),
+		)
+	}
+
 	async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
 		event.preventDefault()
 
@@ -152,21 +170,13 @@ export function ContactForm({
 		// a honeypot hit would only mean silently refusing to open a human's mail
 		// client. The composed message is handed to the reader, who sends it.
 		if (isComposer) {
-			window.location.href = mailtoHref(
-				subject,
-				[
-					values.message.trim(),
-					'',
-					'—',
-					`${values.name.trim()} · ${values.email.trim()}`,
-				].join('\n'),
-			)
+			window.location.href = composedHref()
 			setStatus('composed')
 			statusRef.current?.focus()
 			return
 		}
 
-		const honeypot = new FormData(form).get('website')
+		const honeypot = new FormData(form).get('_honey')
 		const elapsed = (Date.now() - mountedAt.current) / 1000
 
 		// Both anti-spam checks report success to the submitter. Telling a bot
@@ -180,12 +190,13 @@ export function ContactForm({
 		setStatus('sending')
 
 		try {
-			const response = await fetch(endpoint, {
+			const response = await fetch(ajaxEndpoint ?? endpoint, {
 				method: 'POST',
 				headers: { Accept: 'application/json' },
 				body: new FormData(form),
 			})
-			setStatus(response.ok ? 'sent' : 'failed')
+			const payload: unknown = await response.json().catch(() => null)
+			setStatus(relayAccepted(response.ok, payload) ? 'sent' : 'failed')
 		} catch {
 			setStatus('failed')
 		}
@@ -253,11 +264,13 @@ export function ContactForm({
 				aria-hidden="true"
 				className="absolute left-[-9999px] h-px w-px overflow-hidden"
 			>
-				<label htmlFor={`${fieldId}-website`}>
+				{/* The mailer checks `_honey` too, which covers the no-JavaScript
+				    path, where the client-side check above never runs. */}
+				<label htmlFor={`${fieldId}-honey`}>
 					Leave this field empty
 					<input
-						id={`${fieldId}-website`}
-						name="website"
+						id={`${fieldId}-honey`}
+						name="_honey"
 						type="text"
 						tabIndex={-1}
 						autoComplete="off"
@@ -287,8 +300,9 @@ export function ContactForm({
 					// is a real submit and must survive without JavaScript; without one
 					// its entire behaviour is the `window.location` assignment above, so
 					// with scripting off it would be a control that does nothing — and
-					// the direct link beside it is then the whole offer, which is what
-					// the no-JavaScript reader saw before this form existed.
+					// the page's own "Write to …" button under the form is then the
+					// whole offer, which is what the no-JavaScript reader saw before
+					// this form existed.
 					data-js-only={isComposer ? '' : undefined}
 					// The same treatment `Button variant="primary"` carries, written out
 					// rather than imported: this is a Client Component, and `Button`
@@ -306,10 +320,10 @@ export function ContactForm({
 							? 'Compose this message'
 							: 'Send message'}
 				</button>
-
-				<a href={fallbackHref} className="text-sm">
-					Or write to me directly
-				</a>
+				{/* No "or write to me directly" link here: the page renders that
+				    path as its own button right under the form (it is the no-JS
+				    path e2e/contact.spec.ts asserts), so a second copy beside the
+				    submit button was the same `mailto:` offered twice. */}
 			</div>
 
 			{/*
@@ -345,8 +359,8 @@ export function ContactForm({
 				{status === 'failed' ? (
 					<>
 						That did not send. Nothing was lost on your side — please{' '}
-						<a href={fallbackHref}>send it by email instead</a>, and I will get
-						it.
+						<a href={composedHref()}>send it by email instead</a>, and I will
+						get it.
 					</>
 				) : null}
 			</p>

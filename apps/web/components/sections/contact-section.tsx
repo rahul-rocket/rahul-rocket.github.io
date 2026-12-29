@@ -1,6 +1,8 @@
 "use client"
 
 import { useState } from "react"
+import { CONTACT_ENDPOINT, sendToRelay } from "@/lib/contact-relay"
+import { site } from "@/lib/site"
 import {
   Mail,
   MapPin,
@@ -80,28 +82,8 @@ const socialLinks = [
   },
 ]
 
-/**
- * Where a submission goes, now that there is no `/api/contact` to receive it.
- *
- * This app is a static export on GitHub Pages (next.config.js), so it cannot
- * accept a POST of its own. Two modes, and which one is live is decided at build
- * time by whether this variable is set in the workflow environment:
- *
- * - SET — the message is POSTed as JSON to a third-party form service
- *   (Formspree-shaped: it answers 2xx on success, 429 when rate limited, and
- *   422 with a per-field error list). Nothing about the page changes.
- * - UNSET — the form becomes a composer. Submitting hands the finished message
- *   to the reader's own mail client via `mailto:`, prefilled. Nothing is
- *   transmitted by the page, so nothing can be silently dropped by it, and the
- *   button says so rather than claiming to send.
- *
- * `NEXT_PUBLIC_` is required: this is read in the browser, and the value is
- * public either way — a form endpoint is a URL anyone can see in the HTML.
- */
-const CONTACT_ENDPOINT = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT ?? ""
-
-/** The one copy of the address the fallback composes to. */
-const CONTACT_EMAIL = "rahulrathore576@gmail.com"
+/** The one copy of the address, from lib/site.ts. */
+const CONTACT_EMAIL = site.email
 
 interface ContactFormData {
   name: string
@@ -122,46 +104,10 @@ type SubmitStatus = "success" | "composed" | "error" | "rate-limited" | null
  * indication that anything was lost.
  */
 function mailtoHref(data: ContactFormData): string {
-  const params = new URLSearchParams({
-    subject: `Portfolio enquiry from ${data.name}`,
-    body: `${data.message}\n\n—\n${data.name}\n${data.email}`,
-  })
-  return `mailto:${CONTACT_EMAIL}?${params.toString()}`
-}
-
-/**
- * Per-field errors out of a form service, if it sent any.
- *
- * Tolerant of two shapes because the two senders differ: the old `/api/contact`
- * replied `{ errors: { email: "…" } }`, and Formspree replies
- * `{ errors: [{ field: "email", message: "…" }] }`. Neither is guaranteed, so an
- * unrecognised body yields nothing and the generic banner is shown instead.
- */
-function parseServerErrors(payload: unknown): ContactFormErrors | null {
-  if (typeof payload !== "object" || payload === null || !("errors" in payload)) {
-    return null
-  }
-  const { errors } = payload as { errors: unknown }
-
-  if (Array.isArray(errors)) {
-    const collected: ContactFormErrors = {}
-    for (const entry of errors) {
-      if (typeof entry !== "object" || entry === null) continue
-      const { field, message } = entry as { field?: unknown; message?: unknown }
-      if (
-        (field === "name" || field === "email" || field === "message") &&
-        typeof message === "string"
-      ) {
-        collected[field] = message
-      }
-    }
-    return Object.keys(collected).length > 0 ? collected : null
-  }
-
-  if (typeof errors === "object") {
-    return errors as ContactFormErrors
-  }
-  return null
+  // Not URLSearchParams: it writes spaces as "+", which mail clients show as is.
+  const subject = encodeURIComponent(`Portfolio enquiry from ${data.name}`)
+  const body = encodeURIComponent(`${data.message}\n\n—\n${data.name}\n${data.email}`)
+  return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`
 }
 
 // Form validation
@@ -253,47 +199,30 @@ export function ContactSection() {
     setIsSubmitting(true)
     setSubmitStatus(null)
 
-    try {
-      const response = await fetch(CONTACT_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          // Formspree returns a redirect to its own thank-you page without
-          // this, which a fetch follows opaquely and reports as success.
-          Accept: "application/json",
-        },
-        body: JSON.stringify(formData),
-      })
+    // Read from the form rather than state: a person never sees this field.
+    const honeypot = new FormData(e.currentTarget).get("_honey")
+    const result = await sendToRelay({
+      ...formData,
+      _honey: typeof honeypot === "string" ? honeypot : "",
+    })
+    setIsSubmitting(false)
 
-      if (!response.ok) {
-        if (response.status === 429) {
-          setSubmitStatus("rate-limited")
-          return
-        }
-
-        // The service re-runs its own validation; surface its field errors when
-        // it sends them, so the reader can fix the field rather than re-guess.
-        const payload: unknown = await response.json().catch(() => null)
-        const serverErrors = parseServerErrors(payload)
-
-        if (serverErrors) {
-          setErrors(serverErrors)
-        }
-        setSubmitStatus("error")
-        return
-      }
-
-      setSubmitStatus("success")
-      setFormData({ name: "", email: "", message: "" })
-      setTouched({})
-
-      // Reset success message after 10 seconds
-      setTimeout(() => setSubmitStatus(null), 10000)
-    } catch {
-      setSubmitStatus("error")
-    } finally {
-      setIsSubmitting(false)
+    if (result.status === "rate-limited") {
+      setSubmitStatus("rate-limited")
+      return
     }
+    if (result.status === "failed") {
+      setErrors(result.errors)
+      setSubmitStatus("error")
+      return
+    }
+
+    setSubmitStatus("success")
+    setFormData({ name: "", email: "", message: "" })
+    setTouched({})
+
+    // Reset success message after 10 seconds
+    setTimeout(() => setSubmitStatus(null), 10000)
   }
 
   const getInputClassName = (fieldName: ContactFormField) => {
@@ -464,8 +393,14 @@ export function ContactSection() {
                           Too many messages
                         </p>
                         <p className="text-sm text-muted-foreground mt-1">
-                          You&apos;ve sent several messages already. Please try again later, or
-                          email me directly at rahulrathore576@gmail.com
+                          This form has reached its limit for today. You can{" "}
+                          <a
+                            href={mailtoHref(formData)}
+                            className="underline hover:text-primary"
+                          >
+                            send this message by email
+                          </a>{" "}
+                          instead.
                         </p>
                       </div>
                     </div>
@@ -480,7 +415,14 @@ export function ContactSection() {
                           Failed to send message
                         </p>
                         <p className="text-sm text-muted-foreground mt-1">
-                          Please try again or email me directly at rahulrathore576@gmail.com
+                          Nothing you typed was lost. Please try again, or{" "}
+                          <a
+                            href={mailtoHref(formData)}
+                            className="underline hover:text-primary"
+                          >
+                            send this message by email
+                          </a>{" "}
+                          instead.
                         </p>
                       </div>
                     </div>
@@ -573,6 +515,23 @@ export function ContactSection() {
                           {formData.message.length} / 1000
                         </span>
                       </div>
+                    </div>
+
+                    {/* Honeypot: out of sight, the tab order and the accessibility
+                        tree, so only a bot fills it in. The mailer discards
+                        any submission where it is set. */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute left-[-9999px] h-px w-px overflow-hidden"
+                    >
+                      <label htmlFor="contact-honey">Leave this field empty</label>
+                      <input
+                        id="contact-honey"
+                        name="_honey"
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                      />
                     </div>
 
                     {/* Submit Button */}

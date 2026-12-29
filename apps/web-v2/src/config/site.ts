@@ -68,8 +68,13 @@ export const site = {
 	 * that regex for `mailto:` in source, which is the entire realistic threat
 	 * model for a personal site. `contactEmail()` below is the only reader.
 	 */
-	emailUser: 'hello',
-	emailDomain: 'rahulrocket.dev',
+	//
+	// The address the author actually reads. It was `hello@rahulrocket.dev`,
+	// a domain with no DNS records, so every contact path on the site — the
+	// composer, the mail button, the résumé, the feeds — sent mail that
+	// bounced. It is also the address `apps/web` already publishes.
+	emailUser: 'rahulrathore576',
+	emailDomain: 'gmail.com',
 
 	/**
 	 * This site's own source, which is a different destination from the profile
@@ -83,13 +88,6 @@ export const site = {
 	social: {
 		github: 'https://github.com/rahul-rocket',
 	},
-
-	/**
-	 * C-01 — the form endpoint. Empty until the author creates one, and the
-	 * contact form falls back to `mailto:` when it is, which is the same path a
-	 * reader without JavaScript takes. See `features/contact`.
-	 */
-	formspreeEndpoint: '',
 } as const
 
 export type Site = typeof site
@@ -124,15 +122,34 @@ export function contactEmail(): string {
 }
 
 /**
+ * C-01 — where the contact form posts: a Google Apps Script web app that emails
+ * the message to the author. Its source and setup are in
+ * `scripts/contact-mailer/` at the repo root.
+ *
+ * Empty strings when `NEXT_PUBLIC_CONTACT_ENDPOINT` is unset, which puts the
+ * form in composer mode. Only the deploy workflow sets it.
+ *
+ * Two URLs because there are two submit paths. `action` is where a
+ * no-JavaScript POST lands, and answers with a readable page; `ajax` asks the
+ * same script for JSON.
+ */
+export function contactFormEndpoints(): { action: string; ajax: string } {
+	const action = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT ?? ''
+	return { action, ajax: action && `${action}?format=json` }
+}
+
+/**
  * A `mailto:` with a pre-filled subject and body — C-02.
  *
  * This is the fallback the contact form degrades to with JavaScript disabled or
  * with no endpoint configured, and it is also the primary path offered to
  * anyone who would rather use their own mail client. Both halves are encoded,
  * because an unencoded newline or ampersand truncates the body silently.
+ * `encodeURIComponent` and not `URLSearchParams`, which writes a space as `+`
+ * and mail clients then show the plus signs.
  */
 export function mailtoHref(subject: string, body?: string): string {
-	const params = new URLSearchParams({ subject })
-	if (body) params.set('body', body)
-	return `mailto:${contactEmail()}?${params.toString()}`
+	const query = [`subject=${encodeURIComponent(subject)}`]
+	if (body) query.push(`body=${encodeURIComponent(body)}`)
+	return `mailto:${contactEmail()}?${query.join('&')}`
 }
