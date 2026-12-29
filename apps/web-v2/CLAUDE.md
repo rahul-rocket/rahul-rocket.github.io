@@ -299,12 +299,13 @@ Nineteen consequences that read as bugs if you do not know them:
   Freshness is answered by the `verify` job in `deploy-pages.yml`, which fails
   when the live site is not serving the deployed commit — not by a line that
   reads as abandonment the first month nothing changes.
-- **The contact form posts to FormSubmit, a form-to-email relay** —
-  `contactFormEndpoints()` in `src/config/site.ts`. Still no server or database
-  of our own. FormSubmit answers 200 with `success: "false"` until the owner
-  clicks its one-time activation email, so success is read from the body
-  (`features/contact/lib/relay.ts`), never from the status code alone. The
-  composer mode below remains for an empty endpoint.
+- **The contact form posts to a Google Apps Script mailer** —
+  `contactFormEndpoints()` in `src/config/site.ts`, set by
+  `NEXT_PUBLIC_CONTACT_ENDPOINT` in the deploy workflow; source and setup in
+  `scripts/contact-mailer/` at the repo root. Apps Script answers 200 to
+  everything, so success is read from the body (`features/contact/lib/relay.ts`),
+  never from the status code. It cannot answer a CORS preflight, so never send
+  it JSON or a custom header. The composer mode below is for an empty endpoint.
 - **The contact form renders with no endpoint configured, and is a composer
   then.** An empty endpoint means submitting hands the finished
   message to the reader's own mail client rather than POSTing it: nothing is

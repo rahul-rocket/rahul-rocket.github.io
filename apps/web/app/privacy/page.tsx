@@ -13,7 +13,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="13 August 2026"
+      updated="29 December 2026"
       intro={
         <p>
           This site is a statically generated portfolio hosted on GitHub Pages.
@@ -67,10 +67,10 @@ export default function PrivacyPage() {
           <code>avatars.githubusercontent.com</code>.
         </li>
         <li>
-          <strong>The contact form endpoint.</strong> When one is configured,
-          the form posts your message to that third-party service so it can be
-          delivered to me. When it is not, the form composes a message in your
-          own email client instead and nothing is transmitted by the page.
+          <strong>Google</strong> delivers contact form messages. When the form
+          offers to send your message, it goes to a script in my own Google
+          account, which emails it to me. When it offers to compose one instead, it opens your own email client and nothing is
+          transmitted by the page.
         </li>
         <li>
           <strong>Image hosts</strong> such as Unsplash serve some illustrative
