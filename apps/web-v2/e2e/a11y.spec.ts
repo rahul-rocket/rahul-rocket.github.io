@@ -50,12 +50,14 @@ async function setTheme(page: Page, theme: string): Promise<void> {
 	// and WebKit runs axe fast enough to sample that midpoint and report a
 	// contrast failure no reader experiences at rest. Transitions only: a
 	// scroll-driven or infinite animation never finishes and would hang here.
+	// A transition replaced mid-flight rejects `finished` with an AbortError;
+	// it is no longer running, which is all this waits for.
 	await page.evaluate(() =>
 		Promise.all(
 			document
 				.getAnimations()
 				.filter((animation) => animation instanceof CSSTransition)
-				.map((animation) => animation.finished),
+				.map((animation) => animation.finished.catch(() => undefined)),
 		),
 	)
 }
