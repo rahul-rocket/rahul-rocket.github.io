@@ -29,10 +29,11 @@ export const site = {
     "TypeScript",
     "React",
     "Next.js",
+    "Angular",
     "Node.js",
     "NestJS",
+    "ASP.NET Core",
     "PostgreSQL",
-    "MongoDB",
     "Software Architecture",
   ],
 } as const

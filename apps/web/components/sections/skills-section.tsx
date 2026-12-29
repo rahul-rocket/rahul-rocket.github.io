@@ -4,61 +4,34 @@ import { useEffect, useState, useRef } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@portfolio/ui/card"
 import { Badge } from "@portfolio/ui/badge"
 import { Rocket } from "lucide-react"
-import { skillCategories } from "@/lib/skills-data"
+import { alsoUsed, skillCategories, skillSpan, skillYears, stackByYear, type Skill } from "@/lib/skills-data"
 
-/** Hover tint for the tech grid, cycled by index. Literal strings so Tailwind can see them. */
-const TECH_HOVER = [
-  "hover:bg-spectrum-1/10 hover:border-spectrum-1/50",
-  "hover:bg-spectrum-2/10 hover:border-spectrum-2/50",
-  "hover:bg-spectrum-3/10 hover:border-spectrum-3/50",
-] as const
+const YEAR_COUNT = skillYears.last - skillYears.first + 1
 
-// All technologies for the floating badges section
-const allTechnologies = [
-  "JavaScript", "TypeScript", "React", "Next.js", "Angular", "Vue.js",
-  "Node.js", "NestJS", "Express", "REST APIs", "GraphQL",
-  "PostgreSQL", "MongoDB", "Redis", "Supabase", "Prisma",
-  "Git", "GitHub", "Docker", "Kubernetes", "CI/CD",
-  "Vercel", "AWS", "Firebase", "Netlify",
-  "Tailwind CSS", "SASS", "CSS3", "HTML5",
-  "Jest", "Cypress", "Testing Library",
-  "Figma", "VS Code", "Linux"
-]
+/** A bar placed on a shared year axis, so its position says when and its length says how long. */
+const SkillBar = ({ skill, delay }: { skill: Skill; delay: number }) => {
+  const [isDrawn, setIsDrawn] = useState(false)
 
-// Skill bar component
-const SkillBar = ({
-  name,
-  icon,
-  level,
-  delay,
-}: {
-  name: string
-  icon: string
-  level: number
-  delay: number
-}) => {
-  const [width, setWidth] = useState(0)
-  
   useEffect(() => {
-    const timer = setTimeout(() => setWidth(level), delay)
+    const timer = setTimeout(() => setIsDrawn(true), delay)
     return () => clearTimeout(timer)
-  }, [level, delay])
+  }, [delay])
+
+  const start = ((skill.from - skillYears.first) / YEAR_COUNT) * 100
+  const width = ((skill.to - skill.from + 1) / YEAR_COUNT) * 100
 
   return (
     <div className="group">
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          <span className="text-lg">{icon}</span>
-          <span className="font-medium text-sm">{name}</span>
-        </div>
-        <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors">
-          {level}%
+      <div className="flex items-center justify-between gap-3 mb-2">
+        <span className="font-medium text-sm">{skill.name}</span>
+        <span className="shrink-0 text-xs text-muted-foreground group-hover:text-primary transition-colors">
+          {skillSpan(skill)}
         </span>
       </div>
-      <div className="h-2 bg-secondary rounded-full overflow-hidden">
-        <div 
+      <div className="h-2 bg-secondary rounded-full overflow-hidden" aria-hidden="true">
+        <div
           className="h-full bg-linear-to-r from-primary to-spectrum-3 rounded-full transition-all duration-1000 ease-out"
-          style={{ width: `${width}%` }}
+          style={{ marginLeft: `${start}%`, width: isDrawn ? `${width}%` : "0%" }}
         />
       </div>
     </div>
@@ -99,7 +72,7 @@ export function SkillsSection() {
               Skills & <span className="text-gradient">Technologies</span>
             </h2>
             <p className="text-muted-foreground mt-4 max-w-2xl mx-auto text-lg">
-              A comprehensive toolkit for building modern, scalable web applications
+              The years are the ones I committed code with each, taken from my GitHub history
             </p>
           </div>
 
@@ -123,11 +96,9 @@ export function SkillsSection() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {category.skills.map((skill, skillIndex) => (
-                    <SkillBar 
+                    <SkillBar
                       key={skill.name}
-                      name={skill.name}
-                      icon={skill.icon}
-                      level={skill.level}
+                      skill={skill}
                       delay={isVisible ? (categoryIndex * 100) + (skillIndex * 150) + 300 : 0}
                     />
                   ))}
@@ -136,54 +107,38 @@ export function SkillsSection() {
             ))}
           </div>
 
-          {/* Skill cards grid - Alternative visual */}
+          {/* What the work was built on, by year */}
           <div className={`mb-16 transition-all duration-700 delay-300 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
-            <h3 className="text-2xl font-bold text-center mb-8">Technology Stack</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-              {[
-                { name: "React", icon: "⚛️" },
-                { name: "Next.js", icon: "▲" },
-                { name: "TypeScript", icon: "TS", isText: true },
-                { name: "Angular", icon: "🅰️" },
-                { name: "Tailwind", icon: "🎨" },
-                { name: "Node.js", icon: "🟢" },
-                { name: "NestJS", icon: "🐱" },
-                { name: "REST APIs", icon: "🔌" },
-                { name: "PostgreSQL", icon: "🐘" },
-                { name: "MongoDB", icon: "🍃" },
-                { name: "Supabase", icon: "⚡" },
-                { name: "Git", icon: "📦" },
-                { name: "GitHub", icon: "🐙" },
-                { name: "Docker", icon: "🐳" },
-                { name: "CI/CD", icon: "🔄" },
-                { name: "Vercel", icon: "▲" },
-                { name: "Firebase", icon: "🔥" },
-                { name: "AWS", icon: "☁️" },
-              ].map((tech, i) => (
-                <Card 
-                  key={tech.name}
-                  className={`group cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:shadow-lg ${TECH_HOVER[i % TECH_HOVER.length]}`}
-                >
-                  <CardContent className="p-4 flex flex-col items-center justify-center text-center gap-2">
-                    {tech.isText ? (
-                      <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-primary-foreground font-bold text-sm group-hover:scale-110 transition-transform">
-                        {tech.icon}
+            <h3 className="text-2xl font-bold text-center mb-8">My Stack by Year</h3>
+            <ol className="grid md:grid-cols-2 gap-6">
+              {stackByYear.map((period) => (
+                <li key={period.years}>
+                  <Card className="h-full hover:border-primary transition-colors">
+                    <CardContent className="p-6">
+                      <Badge variant="outline" className="mb-3">
+                        {period.years}
+                      </Badge>
+                      <h4 className="text-lg font-semibold">{period.title}</h4>
+                      <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{period.description}</p>
+                      <div className="flex flex-wrap gap-2 mt-4">
+                        {period.stack.map((tech) => (
+                          <Badge key={tech} variant="secondary">
+                            {tech}
+                          </Badge>
+                        ))}
                       </div>
-                    ) : (
-                      <span className="text-3xl group-hover:scale-110 transition-transform">{tech.icon}</span>
-                    )}
-                    <span className="text-sm font-medium">{tech.name}</span>
-                  </CardContent>
-                </Card>
+                    </CardContent>
+                  </Card>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
 
           {/* All technologies cloud */}
           <div className={`transition-all duration-700 delay-400 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
-            <h3 className="text-2xl font-bold text-center mb-8">All Technologies</h3>
+            <h3 className="text-2xl font-bold text-center mb-8">Also Used</h3>
             <div className="flex flex-wrap justify-center gap-3">
-              {allTechnologies.map((tech, index) => (
+              {alsoUsed.map((tech, index) => (
                 <Badge
                   key={tech}
                   variant="secondary"
@@ -205,8 +160,8 @@ export function SkillsSection() {
                 <Rocket className="h-10 w-10 text-primary mx-auto mb-4" />
                 <h3 className="text-xl font-bold mb-2">Always Learning</h3>
                 <p className="text-muted-foreground max-w-md">
-                  Technology evolves rapidly, and so do I. Currently exploring AI/ML integration 
-                  and advanced cloud architectures to build smarter applications.
+                  Lately that means LLM features inside real products: provider adapters,
+                  validated output, and background jobs that can fail safely.
                 </p>
               </CardContent>
             </Card>

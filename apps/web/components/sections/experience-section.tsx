@@ -15,7 +15,7 @@ import { Badge } from "@portfolio/ui/badge"
 import { Button } from "@portfolio/ui/button"
 import { Separator } from "@portfolio/ui/separator"
 
-import { experiences, type Experience } from "@/lib/experience-data"
+import { experiences, teamCount, technologyCount, yearsOfExperience, type Experience } from "@/lib/experience-data"
 
 const ExperienceCard = ({
   experience,
@@ -113,7 +113,7 @@ const ExperienceCard = ({
             <div className="mb-4">
               <h4 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground mb-3 flex items-center gap-2">
                 <Trophy className="h-4 w-4 text-warning" />
-                Key Achievements
+                Contribution
               </h4>
               <ul className="space-y-2">
                 {experience.achievements.map((achievement, idx) => (
@@ -154,7 +154,7 @@ const ExperienceCard = ({
   )
 }
 
-export function ExperienceSection() {
+export function ExperienceSection({ productCount }: { productCount: number }) {
   const [isVisible, setIsVisible] = useState(false)
   const sectionRef = useRef(null)
 
@@ -175,9 +175,6 @@ export function ExperienceSection() {
     return () => observer.disconnect()
   }, [])
 
-  // Calculate total years of experience
-  const totalYears = new Date().getFullYear() - 2019
-
   return (
     <section id="experience" className="py-20 md:py-32 bg-secondary/30" ref={sectionRef}>
       <div className="container mx-auto px-4">
@@ -191,17 +188,17 @@ export function ExperienceSection() {
               Work <span className="text-gradient">Experience</span>
             </h2>
             <p className="text-muted-foreground mt-4 max-w-2xl mx-auto text-lg">
-              {totalYears}+ years of building web applications and growing as a developer
+              {yearsOfExperience}+ years of building web applications, from Laravel to Angular, NestJS and Next.js
             </p>
           </div>
 
           {/* Experience stats */}
           <div className={`grid grid-cols-2 md:grid-cols-4 gap-4 mb-16 transition-all duration-700 delay-100 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
             {[
-              { label: "Years Experience", value: `${totalYears}+` },
-              { label: "Companies", value: "4" },
-              { label: "Projects Delivered", value: "50+" },
-              { label: "Technologies", value: "20+" },
+              { label: "Years Experience", value: `${yearsOfExperience}+` },
+              { label: "Companies and Clients", value: `${teamCount}` },
+              { label: "Products Worked On", value: `${productCount}` },
+              { label: "Technologies", value: `${technologyCount}` },
             ].map((stat, index) => (
               <Card key={index} className="text-center">
                 <CardContent className="p-4">
@@ -247,8 +244,8 @@ export function ExperienceSection() {
                     <a href="/contact">Get In Touch</a>
                   </Button>
                   <Button variant="outline" asChild>
-                    <a href="/resume.pdf" download>
-                      Download Resume
+                    <a href="/resume">
+                      View Résumé
                     </a>
                   </Button>
                 </div>

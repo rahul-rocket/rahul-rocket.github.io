@@ -5,7 +5,7 @@ import { ProjectsSection } from '@/components/sections/projects-section'
 export const metadata: Metadata = {
   title: 'Projects',
   description:
-    'Selected projects built by Rahul — web applications, APIs and tools built with React, Next.js, TypeScript and Node.js.',
+    'Products Rahul has worked on: Ever Gauzy, RushHour, IQ International, PDFily and more, with what each one does and the work behind it.',
   alternates: { canonical: '/projects' },
 }
 

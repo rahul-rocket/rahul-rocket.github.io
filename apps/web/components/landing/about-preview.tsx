@@ -37,8 +37,8 @@ export function AboutPreview() {
             <p className="text-muted-foreground leading-relaxed">
               I started out curious about how websites worked, and that turned into
               a career spent making them faster, tidier, and easier for the next
-              developer to pick up. These days that mostly means React, Next.js,
-              TypeScript and Node.
+              developer to pick up. These days that mostly means TypeScript: Next.js
+              or Angular in front, NestJS behind, and some .NET.
             </p>
             <Button asChild size="lg" className="rounded-full px-8 gap-2 group">
               <Link href="/about">

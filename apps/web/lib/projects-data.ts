@@ -12,11 +12,27 @@ export function projectCoverPath(slug: string): string {
   return `/projects/${slug}/cover.png`
 }
 
+/** A screenshot in public/images/projects/, stored as 1280x800 WebP. */
+function screenshotPath(slug: string, name: string): string {
+  return `/images/projects/${slug}/${name}.webp`
+}
+
 /**
- * Every entry here is a real repository. Facts come from each repo's README and
- * manifests; nothing is estimated. Private repositories carry no `github` link
- * (it would 404 for visitors), and `results` stays empty until there is a
- * measured number to put in it.
+ * What cards and the detail page show: a real screenshot when there is one,
+ * otherwise the generated cover. Share cards keep using `thumbnail`, which is a
+ * PNG at Open Graph's size.
+ */
+export function projectImage(project: Project): string {
+  return project.screenshots[0]?.url ?? project.thumbnail
+}
+
+/**
+ * Every entry here is a real product the author worked on. Product facts come
+ * from its public website and published case studies (linked per project);
+ * contribution facts come from its repository, and nothing is estimated. Where
+ * a case study and the repository disagree, the repository wins. Private repositories carry no `github` link (it would
+ * 404 for visitors), and `results` stays empty until there is a measured number
+ * to put in it.
  */
 export const projectsData: ProjectsData = {
   "ever-gauzy": {
@@ -25,26 +41,37 @@ export const projectsData: ProjectsData = {
     subtitle: "Open-source business management platform (ERP / CRM / HRM)",
     category: "Open Source",
     status: "Open source · Live",
-    role: "Core Contributor",
+    role: "Lead Developer",
     client: "Ever Co.",
     year: "2026",
     period: "2020 – 2026",
     featured: true,
     github: "https://github.com/ever-co/ever-gauzy",
-    demo: "https://app.gauzy.co",
+    demo: "https://gauzy.co/en",
     links: [
+      { label: "Open the app", href: "https://app.gauzy.co" },
       { label: "Documentation", href: "https://docs.gauzy.co" },
+      { label: "Case study by Ever Tech", href: "https://ever.tech/projects/ever-gauzy" },
+      { label: "Case study by Ackplus", href: "https://www.ackplus.com/case-studies/gauzy-case-study" },
       { label: "My commits", href: "https://github.com/ever-co/ever-gauzy/commits/develop?author=rahul-rocket" },
     ],
     thumbnail: projectCoverPath("ever-gauzy"),
-    screenshots: [],
+    screenshots: [
+      { url: screenshotPath("ever-gauzy", "time-tracking"), caption: "Weekly time tracking dashboard" },
+      { url: screenshotPath("ever-gauzy", "team-tasks"), caption: "Tasks across projects and teams" },
+      { url: screenshotPath("ever-gauzy", "invoices"), caption: "Recurring invoices" },
+      { url: screenshotPath("ever-gauzy", "home"), caption: "The Ever Gauzy website" },
+    ],
     summary:
-      "Six years as a core contributor to a large open-source ERP/CRM/HRM platform — about 9,000 commits across the NestJS API, Angular apps, multi-database migrations, multi-tenancy and third-party integrations.",
+      "An open-source ERP, CRM and HRM platform. Over six years and about 9,000 commits I have worked on organization management, time tracking, the NestJS API, the Angular portal and third-party integrations.",
     overview:
-      "Ever Gauzy is an open business-management platform for collaborative, on-demand and sharing economies: HR with time tracking and performance monitoring, CRM, ERP, invoicing, payments and project management. It runs as web, desktop (Electron) and server apps over a headless API that other products — including Ever Teams — are built on.",
+      "Ever Gauzy brings accounting, HR, invoicing, time tracking and project management into one system, so a company can run its daily operations in one place. Its dashboards cover accounting, tracked time, projects and expenses. It runs as web, desktop (Electron) and server apps over a headless API that other products, including Ever Teams, are built on.",
     problemStatement:
       "A platform used as both a product and a headless backend has to run on several databases, isolate many tenants in one deployment, integrate with the tools teams already use, and stay maintainable while dozens of contributors change it every week.",
     solutionApproach: [
+      "Built out organization management, the layer that holds a company's teams, employees and settings and that every other module depends on.",
+      "Worked on the timer and timesheets end to end: time logs, time slots, screenshots and the reports made from them.",
+      "Developed portal and admin-panel screens in Angular alongside the NestJS endpoints behind them.",
       "Wrote and maintained database migrations for PostgreSQL, MySQL and SQLite side by side, so every schema change ships for all three.",
       "Worked on the dual TypeORM / MikroORM data layer that lets the platform run on either ORM.",
       "Built multi-tenant safeguards — tenant guards, tenant-scoped API keys and per-tenant custom SMTP.",
@@ -61,11 +88,13 @@ export const projectsData: ProjectsData = {
     contribution: {
       stats: [
         { label: "Commits", value: "9,000+" },
-        { label: "Share of all commits", value: "≈ 32%" },
+        { label: "Share of all commits", value: "≈ 24%" },
         { label: "Pull requests I merged", value: "2,000+" },
         { label: "Years active", value: "2020 – 2026" },
       ],
       highlights: [
+        "Time tracking: timer, time logs, screenshots and timesheets (500+ commits in the API module)",
+        "Organization management in the API and the Angular portal",
         "Multi-database migrations (PostgreSQL, MySQL, SQLite) for core entities",
         "Tenant guards, tenant API keys and per-tenant custom SMTP",
         "GitHub ↔ Gauzy issue sync via webhooks and Octokit",
@@ -76,10 +105,11 @@ export const projectsData: ProjectsData = {
         "Static-analysis and spelling cleanups across the monorepo (DeepScan, cspell)",
       ],
       source:
-        "git log on ever-co/ever-gauzy develop, counting commits under the author's names and emails (9,017 of 27,951).",
+        "git log on ever-co/ever-gauzy develop, December 2026, counting commits under the author's names and emails (9,027 of 38,236, merges included in both).",
     },
     features: [
       "Time tracking with desktop timer, screenshots and activity",
+      "Dashboards for accounting, time, projects and expenses",
       "Employee, team and project management",
       "CRM, invoicing, estimates and payments",
       "Multi-tenant, multi-organization deployments",
@@ -99,7 +129,277 @@ export const projectsData: ProjectsData = {
     ],
     learnings: [],
     results: [],
-    relatedProjects: ["ever-teams", "nestjs-multi-orm"],
+    relatedProjects: ["ever-teams", "ever-demand"],
+  },
+
+  rushhour: {
+    id: "rushhour",
+    title: "RushHour",
+    subtitle: "Freight TMS: from order to paid invoice",
+    category: "Full Stack",
+    status: "Live",
+    role: "Full Stack Engineer",
+    client: "RushHour",
+    year: "2026",
+    period: "2023, 2026",
+    featured: true,
+    demo: "https://rushhourapp.com",
+    links: [
+      { label: "Company Portal (sign-in)", href: "https://app.rushhourapp.com" },
+      { label: "Product tour", href: "https://rushhourapp.com/products" },
+      { label: "Case study by Ever Tech", href: "https://ever.tech/projects/rushhour" },
+    ],
+    thumbnail: projectCoverPath("rushhour"),
+    screenshots: [
+      { url: screenshotPath("rushhour", "dispatch-board"), caption: "Dispatch board: routes, live map and unassigned stops" },
+      { url: screenshotPath("rushhour", "order-editor"), caption: "Order editor with pickups, deliveries and a suggested price" },
+      { url: screenshotPath("rushhour", "dashboard"), caption: "Today's dashboard in the Company Portal" },
+      { url: screenshotPath("rushhour", "invoice"), caption: "Invoice preview built from an order" },
+      { url: screenshotPath("rushhour", "customer-portal"), caption: "Customer Portal, where shippers follow their own orders" },
+    ],
+    summary:
+      "A transport management system that runs freight from quote to paid invoice. I work across the Angular Company Portal and the .NET API behind it: dispatch, warehouses, hubs, invoicing and reports.",
+    overview:
+      "RushHour was built inside a working New Jersey freight company, which still runs its operation on it. Dispatchers, drivers and customers share one order record across a web portal, a React Native driver app for iOS and Android, and a customer portal, with card payments and QuickBooks Online export at the end of the chain. A Telegram bot lets people message each other instantly. The portal runs in English and right-to-left Hebrew.",
+    problemStatement:
+      "A freight order passes through sales, dispatch, a warehouse, a driver and accounting. When each of them keeps a separate record, the same load gets typed again and again, and nobody is sure which copy is right. The platform also has to coordinate several outside systems, such as truck telematics and accounting.",
+    solutionApproach: [
+      "Work on the Angular portal and the ASP.NET Core API together, so one feature covers the endpoint, the permission and the screen.",
+      "Build warehouse screens around how freight actually arrives: receiving lists, barcode scans, pallets and stock lines.",
+      "Extend dispatch without breaking the board that dispatchers keep open all day, including a view with one column per route.",
+      "Put new behaviour behind company settings and permissions, because each freight company works differently.",
+    ],
+    techStack: {
+      frontend: ["Angular 21", "TypeScript", "RxJS", "Bootstrap", "SCSS"],
+      backend: ["ASP.NET Core (.NET 10)", "C#", "Entity Framework Core", "MySQL", "SignalR"],
+      services: ["AWS", "Samsara", "Telegram", "Sentry"],
+      devops: ["Docker", "GitHub"],
+    },
+    contribution: {
+      stats: [
+        { label: "Commits", value: "2,266" },
+        { label: "In the Company Portal", value: "1,845" },
+        { label: "In the API", value: "412" },
+        { label: "Active", value: "2023, 2026" },
+      ],
+      highlights: [
+        "Warehouse receiving, stock, pallets and shipment labels",
+        "Hubs and manifests for freight moving between countries",
+        "Dispatch board: driver board mode, stops and route status",
+        "Invoice fees, waiting time and approval checks",
+        "Hub reports, role permissions and company settings",
+      ],
+      source:
+        "GitHub contributor counts for the private repositories, December 2026: Company Portal (1,845 of 13,578), API (412 of 13,065) and Customer Portal (9 of 824).",
+    },
+    features: [
+      "Quotes and orders with multi-stop pickups and deliveries",
+      "Drag-and-drop dispatch board with a map and per-stop ETAs",
+      "Driver app for iOS and Android with signatures, photos and barcode scans",
+      "Truck data from Samsara and messaging through Telegram",
+      "Customer portal for booking, tracking and paying",
+      "Invoicing, card payments and QuickBooks Online export",
+      "Warehouses, hubs and manifests",
+    ],
+    challenges: [],
+    learnings: [],
+    results: [],
+    relatedProjects: ["ever-gauzy", "iq-international"],
+  },
+
+  "iq-international": {
+    id: "iq-international",
+    title: "IQ International",
+    subtitle: "Online IQ testing with certificates and detailed reports",
+    category: "Full Stack",
+    status: "Live",
+    role: "Full Stack Engineer",
+    client: "Robust Digital",
+    year: "2026",
+    period: "2025 – 2026",
+    featured: true,
+    demo: "https://iqinternational.org",
+    thumbnail: projectCoverPath("iq-international"),
+    screenshots: [
+      { url: screenshotPath("iq-international", "overview"), caption: "Home page: sample answers and how the test works" },
+      { url: screenshotPath("iq-international", "start"), caption: "Start screen for the 30-question test" },
+      { url: screenshotPath("iq-international", "pricing"), caption: "Pricing for the trial and the monthly plan" },
+    ],
+    summary:
+      "A 30-question IQ test with a certificate, a performance report and training exercises. I am the largest contributor to both the Next.js site and its Firebase backend.",
+    overview:
+      "IQ International lets people take an IQ test in the browser at their own pace, then see a score, a printable certificate and a detailed performance report. Subscribers also get training games and further tests. The site is available in English, Spanish and French.",
+    problemStatement:
+      "The product depends on one long path: test, checkout, report, subscription. It has to hold together across languages, currencies and two payment providers.",
+    solutionApproach: [
+      "Keep the payment provider separate from the test flow, so Stripe and Solidgate can both serve the same checkout.",
+      "Handle payments, reports and reminder emails in Firebase Cloud Functions rather than in the browser.",
+      "Add new test types, such as personality and love languages, on the same session and checkout code.",
+      "Localise pages, emails and prices together, so no step falls back to the wrong language.",
+    ],
+    techStack: {
+      frontend: ["Next.js 15", "React 19", "TypeScript", "Tailwind CSS", "next-intl", "Zustand"],
+      backend: ["Firebase Cloud Functions", "Firestore", "Node.js"],
+      services: ["Stripe", "Solidgate", "SendGrid", "PostHog", "Sentry"],
+      devops: ["Vercel", "GitHub Actions", "Google Cloud"],
+    },
+    contribution: {
+      stats: [
+        { label: "Commits", value: "2,147" },
+        { label: "Share of all commits", value: "≈ 58%" },
+        { label: "In the backend", value: "732" },
+        { label: "Active", value: "2025 – 2026" },
+      ],
+      highlights: [
+        "Solidgate and Stripe checkout, including Google Pay",
+        "Personality and love-languages tests",
+        "Training games for signed-in subscribers",
+        "Trial reminder and report emails through SendGrid",
+        "Spanish and French translations",
+        "Multi-environment Firebase deployment with GitHub Actions",
+      ],
+      source:
+        "GitHub contributor counts for the private repositories, December 2026: frontend (1,415 of 2,674) and backend (732 of 1,050).",
+    },
+    features: [
+      "30 questions that get harder as you go, with skip and return",
+      "Printable certificate and performance report",
+      "Training exercises and games",
+      "Trial and monthly subscription",
+      "English, Spanish and French",
+    ],
+    challenges: [],
+    learnings: [],
+    results: [],
+    relatedProjects: ["personalitylabs", "pdfily"],
+  },
+
+  pdfily: {
+    id: "pdfily",
+    title: "PDFily",
+    subtitle: "Online tools to convert, compress, merge and protect PDFs",
+    category: "Full Stack",
+    status: "Live · Since rebuilt",
+    role: "Full Stack Engineer",
+    client: "Robust Digital",
+    year: "2025",
+    period: "2025",
+    featured: true,
+    demo: "https://pdfily.org",
+    thumbnail: projectCoverPath("pdfily"),
+    screenshots: [
+      { url: screenshotPath("pdfily", "home"), caption: "PDFily today: start from a file or a tool" },
+      { url: screenshotPath("pdfily", "tools"), caption: "PDFily today: the tool directory" },
+      { url: screenshotPath("pdfily", "merge"), caption: "PDFily today: merging files" },
+    ],
+    summary:
+      "A subscription product for everyday PDF work. In 2025 I helped build its Next.js and Supabase app: accounts, uploads, the document library, the PDF editor and checkout.",
+    overview:
+      "PDFily offers browser-based PDF tools, from compression and merging to OCR and redaction. I worked on the 2025 application, a Turborepo of Next.js and shared packages on Supabase. The team has since replaced it with a new site, which is what the link and the screenshots show.",
+    problemStatement:
+      "People arrive with one file and want it fixed now, so asking them to register first loses them. But their documents still have to stay private, and still be there once they do sign up.",
+    solutionApproach: [
+      "Let visitors work as anonymous Supabase users, then move their documents across when they sign in.",
+      "Protect subscription data with Postgres row-level security, with the schema kept in migrations.",
+      "Split configuration, documents, payments, UI and Supabase access into separate workspace packages.",
+      "Load each uploaded file straight into the PDF editor, with a visible progress state.",
+    ],
+    techStack: {
+      frontend: ["Next.js 15", "React 19", "TypeScript", "Tailwind CSS", "next-intl", "TanStack Query"],
+      backend: ["Supabase", "PostgreSQL", "Edge Functions"],
+      services: ["Stripe", "Apryse WebViewer", "SendGrid", "S3 storage"],
+      devops: ["Turborepo", "pnpm", "Vercel"],
+    },
+    contribution: {
+      stats: [
+        { label: "Commits", value: "494" },
+        { label: "Share of all commits", value: "≈ 42%" },
+        { label: "Active", value: "Mar – Dec 2025" },
+      ],
+      highlights: [
+        "Anonymous sign-up with document transfer on login",
+        "Drag-and-drop uploads, document library and deletion",
+        "PDF editor integration",
+        "Subscriptions table with row-level security",
+        "Shared Turborepo packages for config, documents and Supabase",
+        "Translations for checkout, settings and documents",
+      ],
+      source:
+        "GitHub contributor counts for the 2025 application's private repository, December 2026 (494 of 1,180). The current site lives in a separate repository.",
+    },
+    features: [
+      "Compress, merge, repair and protect PDFs",
+      "PDF to Excel, and images, Publisher or DWG files to PDF",
+      "OCR for scanned pages",
+      "Redaction of sensitive information",
+    ],
+    challenges: [],
+    learnings: [],
+    results: [],
+    relatedProjects: ["iq-international", "personalitylabs"],
+  },
+
+  personalitylabs: {
+    id: "personalitylabs",
+    title: "PersonalityLabs",
+    subtitle: "A 90-question personality test with a full type report",
+    category: "Full Stack",
+    status: "Live",
+    role: "Full Stack Engineer",
+    client: "Robust Digital",
+    year: "2026",
+    period: "2025 – 2026",
+    featured: false,
+    demo: "https://personalitylabs.org",
+    thumbnail: projectCoverPath("personalitylabs"),
+    screenshots: [
+      { url: screenshotPath("personalitylabs", "home"), caption: "PersonalityLabs home page" },
+      { url: screenshotPath("personalitylabs", "start"), caption: "Start screen for the 90-question test" },
+      { url: screenshotPath("personalitylabs", "support"), caption: "The support centre" },
+    ],
+    summary:
+      "A personality test that turns 90 everyday questions into a type profile. I set up the Firebase backend, integrated payments and built the support centre.",
+    overview:
+      "PersonalityLabs asks how you usually think, decide and relate to others, then brings the answers together in a personality profile. It runs on a Next.js front end with Firebase behind it, and offers a short trial followed by a monthly plan.",
+    problemStatement:
+      "The test is free to start but the report is paid for, so payment events have to match the right person and the right result every time, whichever provider took the payment.",
+    solutionApproach: [
+      "Started the backend as TypeScript Firebase Cloud Functions, with separate staging and production deployments.",
+      "Handled Stripe events and Solidgate webhooks on the server, with the accept-or-reject decision pulled out and tested.",
+      "Built a support centre with its own articles, so billing and cancellation questions have a clear answer.",
+    ],
+    techStack: {
+      frontend: ["Next.js 15", "React 19", "TypeScript", "Tailwind CSS v4", "next-intl", "Zustand"],
+      backend: ["Firebase Cloud Functions", "Firestore", "Express"],
+      services: ["Stripe", "Solidgate", "PostHog"],
+      devops: ["Vercel", "GitHub Actions", "Vitest"],
+    },
+    contribution: {
+      stats: [
+        { label: "Commits", value: "162" },
+        { label: "Share of all commits", value: "≈ 31%" },
+        { label: "Share of the backend", value: "≈ 63%" },
+        { label: "Active", value: "2025 – 2026" },
+      ],
+      highlights: [
+        "Initial Firebase Cloud Functions backend",
+        "Stripe and Solidgate integration",
+        "Support centre and its translations",
+        "Staging and production deploy workflows",
+      ],
+      source:
+        "GitHub contributor counts for the private repositories, December 2026: frontend (76 of 390) and backend (86 of 137).",
+    },
+    features: [
+      "90 questions with no right or wrong answers",
+      "Personality profile and report",
+      "Account, history and subscription management",
+      "English, Spanish and French",
+    ],
+    challenges: [],
+    learnings: [],
+    results: [],
+    relatedProjects: ["iq-international", "pdfily"],
   },
 
   "ever-teams": {
@@ -114,10 +414,14 @@ export const projectsData: ProjectsData = {
     period: "2023 – 2024",
     featured: false,
     github: "https://github.com/ever-co/ever-teams",
-    demo: "https://app.ever.team",
-    links: [{ label: "Website", href: "https://ever.team" }],
+    demo: "https://ever.team",
+    links: [{ label: "Open the app", href: "https://app.ever.team" }],
     thumbnail: projectCoverPath("ever-teams"),
-    screenshots: [],
+    screenshots: [
+      { url: screenshotPath("ever-teams", "reports"), caption: "Reports and dashboards" },
+      { url: screenshotPath("ever-teams", "home"), caption: "The Ever Teams website" },
+      { url: screenshotPath("ever-teams", "kit"), caption: "Kit, for embedding time tracking in other products" },
+    ],
     summary:
       "A Next.js and React Native work-management app built on Ever Gauzy's headless APIs. My part was on the API side: authentication and organization endpoints Teams depends on.",
     overview:
@@ -151,493 +455,292 @@ export const projectsData: ProjectsData = {
     challenges: [],
     learnings: [],
     results: [],
-    relatedProjects: ["ever-gauzy"],
+    relatedProjects: ["ever-gauzy", "ever-traduora"],
   },
 
-  "iq-insights": {
-    id: "iq-insights",
-    title: "IQ Insights",
-    subtitle: "SaaS IQ and personality-test platform",
-    category: "Full Stack",
-    status: "In development",
-    role: "Lead Engineer",
-    client: "RapidTechPlus",
-    year: "2026",
-    period: "2025 – 2026",
-    featured: true,
-    thumbnail: projectCoverPath("iq-insights"),
-    screenshots: [],
-    summary:
-      "A Turborepo monorepo with a Next.js 16 public site, a role-gated admin CMS and a NestJS 11 API on Supabase — adaptive tests, gamified progress, AI reports, Stripe + Razorpay billing and verifiable certificates.",
-    overview:
-      "IQ Insights is a SaaS assessment platform: users take adaptive IQ and personality tests, get instant scores and AI-generated cognitive reports, track progress with XP, badges and streaks, and download certificates that anyone can verify publicly.",
-    problemStatement:
-      "An assessment product touches auth, payments in two markets, content management, localisation and AI generation at once. Kept in one app, those concerns tangle; split across repos, shared types and schema drift apart.",
-    solutionApproach: [
-      "Turborepo + pnpm monorepo: apps/web (public site), apps/admin (CMS) and apps/api (NestJS), with shared @iqinsights/* packages consumed via workspace:*.",
-      "Supabase owns auth and Postgres; migrations own the schema and row-level security guards data access, with four context-specific Supabase clients.",
-      "Billing isolated in its own package behind one interface over Stripe and Razorpay; email isolated the same way over SendGrid.",
-      "AI report generation kept provider-agnostic behind a spec, so the model vendor is a configuration choice rather than a rewrite.",
-    ],
-    techStack: {
-      frontend: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS v4", "next-intl", "shadcn/ui"],
-      backend: ["NestJS 11", "Supabase", "PostgreSQL", "Upstash Redis"],
-      services: ["Stripe", "Razorpay", "SendGrid"],
-      devops: ["Turborepo", "pnpm", "GitHub Actions"],
-    },
-    contribution: {
-      stats: [
-        { label: "Commits", value: "745" },
-        { label: "Share of all commits", value: "98%" },
-        { label: "Active", value: "2025 – 2026" },
-      ],
-      highlights: [],
-      source: "git log on the private repository's default branch, counting commits under the author's names and emails (745 of 764).",
-    },
-    features: [
-      "Multiple test types with adaptive questions and instant scoring",
-      "Dashboard with history, progress and gamification (XP, badges, streaks)",
-      "AI-generated cognitive insight reports",
-      "Supabase SSR auth with role-gated admin access",
-      "Stripe and Razorpay checkout and orders",
-      "Downloadable, shareable, publicly verifiable certificates",
-      "Localised routes under /[locale]/",
-    ],
-    challenges: [],
-    learnings: [],
-    results: [],
-    relatedProjects: ["kidzorides", "brainboost"],
-  },
-
-  planix: {
-    id: "planix",
-    title: "Planix",
-    subtitle: "Self-hostable project-management platform",
-    category: "Full Stack",
-    status: "Foundation",
-    role: "Architect",
-    client: "RapidTechPlus",
-    year: "2026",
-    period: "2026",
-    featured: true,
-    thumbnail: projectCoverPath("planix"),
-    screenshots: [],
-    summary:
-      "A multi-tenant, keyboard-first alternative to Linear and Jira. The monorepo foundation is built — Next.js 15, NestJS 11 with OpenAPI, Prisma, Storybook — with layered dependency rules enforced in CI.",
-    overview:
-      "Planix is the foundation for a long-term project-management product, self-hosted or SaaS. Business features (auth, orgs, projects, tasks) are next; every locked decision is an ADR.",
-    problemStatement: "Large monorepos rot when any package can import any other.",
-    solutionApproach: [
-      "Dependencies point downward only (app → feature → data-access/ui → sdk → util), enforced by turbo boundaries tags and eslint-plugin-boundaries.",
-      "Domain contracts in a Zod sdk package shared by web and API.",
-      "Per-app Dockerfiles built with turbo prune.",
-    ],
-    techStack: {
-      frontend: ["Next.js 15", "React 19", "Tailwind CSS", "shadcn/ui", "Radix", "Storybook 8"],
-      backend: ["NestJS 11", "Prisma", "PostgreSQL", "Redis", "Zod"],
-      services: ["OpenAPI / Swagger"],
-      devops: ["Turborepo", "pnpm", "Docker", "GitHub Actions"],
-    },
-    contribution: {
-      stats: [
-        { label: "Commits", value: "252" },
-        { label: "Share of all commits", value: "96%" },
-        { label: "Active", value: "2026" },
-      ],
-      highlights: [],
-      source: "git log on the private repository's default branch, counting commits under the author's names and emails (252 of 263).",
-    },
-    features: [],
-    challenges: [],
-    learnings: [],
-    results: [],
-    relatedProjects: ["kickstart"],
-  },
-
-  brainboost: {
-    id: "brainboost",
-    title: "BrainBoost",
-    subtitle: "A brain-training platform built for hundreds of games",
-    category: "Mobile",
-    status: "In development",
-    role: "Lead Engineer",
-    client: "RapidTechPlus",
-    year: "2026",
-    period: "2026",
-    featured: true,
-    thumbnail: projectCoverPath("brainboost"),
-    screenshots: [],
-    summary:
-      "One Flutter app hosting many memory, focus, logic and maths games over a shared engine, progression system and design system — designed so game #300 costs the same as game #3.",
-    overview:
-      "BrainBoost is a brain-training platform, not a collection of games. The Flutter app (Android, iOS and playable web) hosts every game through a plugin contract; a Next.js site handles marketing and SEO, and a NestJS API stores progress.",
-    problemStatement:
-      "Game catalogues usually scale linearly in cost: each game reimplements timers, scoring, lives, hints and save state, and the UI drifts. The goal was a structure where adding a game is a folder, not a project.",
-    solutionApproach: [
-      "A game_api package defines the plugin contract every game implements; game_engine supplies timer, score, lives, hints, difficulty and save state.",
-      "Shared core (entities, Result/Failure, config) and design_system packages keep every game consistent.",
-      "The Flutter/TypeScript split — Flutter for the product, Next.js for marketing — is settled in an ADR so it isn't re-argued per feature.",
-      "With hosted CI unavailable, a pre-push hook runs the cheap checks locally and prints which jobs still run nowhere, instead of implying a green build.",
-    ],
-    techStack: {
-      frontend: ["Flutter", "Dart", "Next.js"],
-      backend: ["NestJS", "Prisma", "PostgreSQL", "Redis"],
-      services: [],
-      devops: ["Turborepo", "pnpm", "Docker Compose", "Git hooks"],
-    },
-    contribution: {
-      stats: [
-        { label: "Commits", value: "239" },
-        { label: "Share of all commits", value: "98%" },
-        { label: "Active", value: "2026" },
-      ],
-      highlights: [],
-      source: "git log on the private repository's default branch, counting commits under the author's names and emails (239 of 244).",
-    },
-    features: [
-      "Games across memory, focus, logic, reaction speed, maths and creativity",
-      "Shared progression system",
-      "Plugin SDK for new games",
-      "Android, iOS and playable web from one codebase",
-    ],
-    challenges: [],
-    learnings: [],
-    results: [],
-    relatedProjects: ["iq-insights", "planix"],
-  },
-
-  "creator-os": {
-    id: "creator-os",
-    title: "CreatorOS",
-    subtitle: "Create once. Publish everywhere.",
-    category: "AI/ML",
-    status: "In development",
-    role: "Lead Engineer",
-    client: "RapidTechPlus",
-    year: "2026",
-    period: "2026",
+  "ever-demand": {
+    id: "ever-demand",
+    title: "Ever Demand",
+    subtitle: "Open commerce platform for on-demand delivery and marketplaces",
+    category: "Open Source",
+    status: "Open source",
+    role: "Full Stack Engineer",
+    client: "Ever Co.",
+    year: "2022",
+    period: "2021 – 2022",
     featured: false,
-    thumbnail: projectCoverPath("creator-os"),
-    screenshots: [],
-    summary:
-      "An AI content operating system for generating, managing and publishing content across multiple AI providers — Next.js app, NestJS gateway, BullMQ workers and Stripe credit metering.",
-    overview:
-      "CreatorOS lets creators generate text, image, video and voice content through one interface, then manage and publish it. It is built sprint by sprint from a version-controlled engineering handbook.",
-    problemStatement: "Creators juggle a different AI tool per medium, with no shared library, billing or publishing flow.",
-    solutionApproach: [
-      "An ai package abstracts providers per modality (text, image, video, voice, search).",
-      "Long-running generation runs in a BullMQ worker, not the request path.",
-      "Better Auth for sessions/JWT; Stripe subscriptions with credit metering in a billing package.",
-      "Local infra via Docker: Postgres, Redis and MinIO.",
+    github: "https://github.com/ever-co/ever-demand",
+    demo: "https://everdemand.co",
+    links: [
+      { label: "Case study by Ever Tech", href: "https://ever.tech/projects/ever-demand" },
+      { label: "My commits", href: "https://github.com/ever-co/ever-demand/commits/develop?author=rahul-rocket" },
     ],
-    techStack: {
-      frontend: ["Next.js", "TypeScript"],
-      backend: ["NestJS", "BullMQ", "PostgreSQL", "Redis"],
-      services: ["Stripe", "Better Auth", "MinIO"],
-      devops: ["Turborepo", "pnpm", "Docker", "GitHub Actions"],
-    },
-    contribution: {
-      stats: [
-        { label: "Commits", value: "223" },
-        { label: "Share of all commits", value: "100%" },
-        { label: "Active", value: "2026" },
-      ],
-      highlights: [],
-      source: "git log on the private repository's default branch, counting commits under the author's names and emails (223 of 223).",
-    },
-    features: ["Multi-provider AI generation", "Background job processing", "Credit-metered subscriptions", "Admin console"],
-    challenges: [],
-    learnings: [],
-    results: [],
-    relatedProjects: ["blueprint-ai"],
-  },
-
-  kidzorides: {
-    id: "kidzorides",
-    title: "KidzoRides",
-    subtitle: "Taking over and re-platforming an AI-generated booking product",
-    category: "Full Stack",
-    status: "Live · re-platforming",
-    role: "Lead Engineer",
-    client: "RapidTechPlus",
-    year: "2026",
-    period: "2025 – 2026",
-    featured: false,
-    thumbnail: projectCoverPath("kidzorides"),
-    screenshots: [],
+    thumbnail: projectCoverPath("ever-demand"),
+    screenshots: [
+      { url: screenshotPath("ever-demand", "overview"), caption: "The admin, merchant and customer apps together" },
+      { url: screenshotPath("ever-demand", "shop-app"), caption: "Shopping app for customers" },
+      { url: screenshotPath("ever-demand", "shop-web"), caption: "Shopping website" },
+      { url: screenshotPath("ever-demand", "merchant"), caption: "Merchant tablet app for orders and products" },
+      { url: screenshotPath("ever-demand", "admin"), caption: "Admin website" },
+    ],
     summary:
-      "Rental bookings for birthday parties, school events and mall activations across India — a web booking wizard, WhatsApp booking, Razorpay payments and an operator console, mid-migration from MongoDB to Postgres.",
+      "A real-time commerce platform for on-demand delivery, with separate apps for customers, merchants, carriers and admins. I took all five of its Angular and Ionic apps to Angular 13 and got every one building and running again.",
     overview:
-      "The codebase was largely produced by an AI app builder; my work has been taking it over by hand — securing it, restructuring it and planning its re-platform. Customers browse a fleet of ride-on and electric toy cars, pick a date and duration, add extras and pay via Razorpay; the operator then handles delivery, setup and collection. WhatsApp is a first-class booking channel alongside the web wizard.",
+      "Ever Demand is an open-source platform for building an on-demand store or a multi-vendor marketplace. Customers order from a mobile app or a website, merchants handle orders on a tablet, carriers deliver with their own app, and an admin site manages all of it. Everything is written in TypeScript and updates in real time.",
     problemStatement:
-      "The working product grew as 136 Next.js route handlers over raw MongoDB with hand-rolled auth. It shipped, but it carried unsigned admin tokens, hardcoded admin credentials and a double-booking race that a read-then-write availability check cannot close.",
+      "New features were on hold until the whole platform was on current versions. The dependencies had been bumped, but the code had not caught up. Five client apps and the API share common packages, so one break in the shared code stopped all of them from building.",
     solutionApproach: [
-      "Restructured into a Turborepo with apps/web (113 routes) and apps/admin (110 routes) on pnpm, with shared packages.",
-      "Closed the Phase 0 security issues: admin auth is now HS256 JWT via jose keyed on JWT_SECRET, and the first admin is seeded from environment variables.",
-      "Added an interim double-booking guard — a unique index on a discretised car|date|hour slot key — so the loser of a race gets a duplicate-key error instead of a second booking.",
-      "Planned the target: NestJS API and worker, PostgreSQL on Supabase with Prisma, Supabase Auth and Storage, and an EXCLUDE USING gist constraint as the real overlap fix.",
+      "Worked through the build one package at a time: the shared code, the API, then the shop, carrier, merchant and admin apps.",
+      "Moved all five client apps and their shared Angular package from version 12 to 13, and rebuilt the shopping website's project structure to match.",
+      "Finished the changes that Apollo Client 3, RxJS 7 and Mongoose 6 needed in the code.",
+      "Fixed what had stopped working in the apps themselves: orders, nearby products, customer filters, forms and notifications.",
+      "Cleared build warnings and removed duplicate components along the way.",
     ],
     techStack: {
-      frontend: ["Next.js", "React", "TypeScript"],
-      backend: ["Next.js Route Handlers", "MongoDB", "NestJS (target)", "PostgreSQL / Prisma (target)"],
-      services: ["Razorpay", "WhatsApp", "Supabase (target)"],
-      devops: ["Turborepo", "pnpm", "Docker", "GitHub Actions"],
+      frontend: ["Angular", "Ionic", "TypeScript", "RxJS", "Nebular / ngx-admin", "Apollo Client"],
+      backend: ["NestJS", "Node.js", "GraphQL", "Socket.IO", "InversifyJS", "MongoDB", "Mongoose"],
+      services: ["Stripe"],
+      devops: ["Lerna", "Docker"],
     },
     contribution: {
       stats: [
-        { label: "Commits", value: "144" },
-        { label: "Share of all commits", value: "7%" },
-        { label: "Active", value: "2025 – 2026" },
+        { label: "Commits", value: "79" },
+        { label: "Rank among contributors", value: "6th" },
+        { label: "Active", value: "Oct 2021 – Jan 2022" },
       ],
-      highlights: [],
-      source: "git log on the private repository's default branch, counting commits under the author's names and emails (144 of 2,054). The rest of the history came from an AI app builder.",
+      highlights: [
+        "Angular 12 to 13 upgrade for all five client apps",
+        "Build repairs for the shop, carrier, merchant and admin apps",
+        "Order loading fixes for Mongoose 6",
+        "Location-based product and customer filters",
+        "Shopping website restructured for the new Angular version",
+      ],
+      source: "GitHub contributor counts for ever-co/ever-demand, December 2026 (79 of 1,925).",
     },
     features: [
-      "Fleet browsing with date, duration and add-on selection",
-      "Razorpay checkout",
-      "WhatsApp as a booking channel",
-      "OTP customer login with refresh tokens",
-      "Operator console for delivery, setup and collection",
-      "Coupons, expenses and user notifications",
+      "Single-store, multi-store and multi-vendor marketplaces",
+      "Customer ordering by mobile app or website",
+      "Merchant tablet app for orders and stock",
+      "Carrier app with live delivery tracking",
+      "Admin site for the whole platform",
+      "GraphQL, REST and WebSocket APIs",
     ],
     challenges: [
       {
-        challenge: "Two customers booking the same car for overlapping slots",
+        challenge: "One break in shared code stopped five apps from building",
         solution:
-          "A unique index on a discretised slot key makes the race fail loudly today; because overlapping ranges aren't equality, the permanent fix is a Postgres exclusion constraint — the main driver of the database migration.",
+          "Repaired the common packages and the API as well as each app, so shop, carrier, merchant and admin could all build against the same versions.",
       },
       {
-        challenge: "Unsigned admin tokens and hardcoded admin credentials",
-        solution: "Replaced with signed HS256 JWTs and an environment-seeded first admin.",
+        challenge: "Order pages failed after the move to Mongoose 6",
+        solution:
+          "Corrected how a single order loads its related records, and made the admin page cope when a store, customer or carrier is missing.",
+      },
+      {
+        challenge: "Product lookups by location returned broken entries",
+        solution:
+          "Fixed the location lookup in the API and filtered empty results in the apps, so a customer sees only products that are really available near them.",
       },
     ],
     learnings: [],
     results: [],
-    relatedProjects: ["decorra", "iq-insights"],
+    relatedProjects: ["ever-gauzy", "ever-traduora"],
   },
 
-  hisaab: {
-    id: "hisaab",
-    title: "Hisaab",
-    subtitle: "Shared money. Sorted.",
-    category: "Mobile",
-    status: "Planning",
-    role: "Architect",
-    client: "RapidTechPlus",
-    year: "2026",
-    period: "2026",
+  "ever-traduora": {
+    id: "ever-traduora",
+    title: "Ever Traduora",
+    subtitle: "Open translation management platform for teams",
+    category: "Open Source",
+    status: "Open source",
+    role: "Full Stack Engineer",
+    client: "Ever Co.",
+    year: "2024",
+    period: "2021 – 2024",
     featured: false,
-    thumbnail: projectCoverPath("hisaab"),
-    screenshots: [],
+    github: "https://github.com/ever-co/ever-traduora",
+    demo: "https://traduora.co",
+    links: [
+      { label: "Documentation", href: "https://docs.traduora.co" },
+      { label: "Case study by Ever Tech", href: "https://ever.tech/projects/ever-traduora" },
+      { label: "My commits", href: "https://github.com/ever-co/ever-traduora/commits/develop?author=rahul-rocket" },
+    ],
+    thumbnail: projectCoverPath("ever-traduora"),
+    screenshots: [
+      { url: screenshotPath("ever-traduora", "translations"), caption: "A project's languages" },
+      { url: screenshotPath("ever-traduora", "terms"), caption: "The terms in a project" },
+      { url: screenshotPath("ever-traduora", "import"), caption: "Importing translations from a CSV file" },
+    ],
     summary:
-      "A mobile-first shared-expense and settlement app. Architecture settled in ADRs before code: integer-paise money, guest-first membership via WhatsApp links, and a pure, exhaustively tested settlement engine.",
+      "A self-hosted workspace where teams manage app translations and deliver them through an API. I protected its exports against CSV injection, made unsafe settings visible, and brought Angular and NestJS up to date.",
     overview:
-      "Groups — trips, flats, events, families — record who paid for what; Hisaab computes each person's fair share, net balance and the shortest practical set of payments that settles everyone up.",
-    problemStatement: "Splitting apps fail on rounding, on forcing every friend to sign up, and on settlement plans with too many transfers.",
+      "Traduora keeps an app's translations in one place. Teams import and export common formats, edit and review together, and deliver updates over the air through a REST API. Anthony Simon created it, and it moved to Ever in April 2021. My first commits followed in May.",
+    problemStatement:
+      "Self-hosted software lives on other people's servers, so a security hole or an outdated framework is copied to every installation. Fixes have to be safe for teams to pull in without breaking their projects.",
     solutionApproach: [
-      "Money is integer paise — never floats, never rupees (ADR-0006).",
-      "Guests join from a WhatsApp link by typing a name; no account required (ADR-0009).",
-      "Splitting, balances and settlement live in a framework-free domain package, ported from a tested prototype core.",
-      "Planned stack: Expo / React Native app, NestJS API, Prisma, with dependency direction enforced by turbo boundaries.",
+      "Stripped the characters that make a spreadsheet run an exported cell as a formula, with tests built from known attack payloads.",
+      "Added start-up warnings for installations that still use the default signing secret, or that switch on Google sign-in without its settings.",
+      "Upgraded the API from NestJS 8 to 10, then repaired its end-to-end tests so later changes could be trusted.",
+      "Took the web app from Angular 12 to 16, and followed up with typed forms.",
+      "Returned a proper \"not found\" when a translation or language doesn't exist.",
     ],
     techStack: {
-      frontend: ["Expo", "React Native", "TypeScript"],
-      backend: ["NestJS", "Prisma", "PostgreSQL"],
-      services: ["Supabase (prototype)"],
-      devops: ["Turborepo", "pnpm", "Husky", "commitlint"],
+      frontend: ["Angular", "TypeScript", "NGXS", "RxJS", "Bootstrap 4"],
+      backend: ["NestJS", "Node.js", "TypeORM", "MySQL", "PostgreSQL"],
+      services: ["REST API", "OAuth 2.0"],
+      devops: ["Docker", "Kubernetes"],
     },
     contribution: {
       stats: [
-        { label: "Commits", value: "67" },
-        { label: "Share of all commits", value: "100%" },
-        { label: "Active", value: "2026" },
+        { label: "Commits", value: "53" },
+        { label: "Rank among contributors", value: "4th" },
+        { label: "Active", value: "2021 – 2024" },
       ],
-      highlights: [],
-      source: "git log on the private repository's default branch, counting commits under the author's names and emails (67 of 67).",
-    },
-    features: ["Group expenses", "Fair-share and net-balance calculation", "Minimal settlement plan", "Guest participation"],
-    challenges: [],
-    learnings: [],
-    results: [],
-    relatedProjects: ["iq-insights"],
-  },
-
-  "blueprint-ai": {
-    id: "blueprint-ai",
-    title: "BlueprintAI",
-    subtitle: "AI software-engineering platform — idea to starter repo",
-    category: "AI/ML",
-    status: "Design phase",
-    role: "Architect",
-    client: "RapidTechPlus",
-    year: "2026",
-    period: "2026",
-    featured: false,
-    thumbnail: projectCoverPath("blueprint-ai"),
-    screenshots: [],
-    summary:
-      "Models requirements, architecture, tech decisions, docs and scaffolding as a compiler pipeline over one canonical project model, so every generated artifact traces back to one source of truth.",
-    overview:
-      "Idea → Requirements → Architecture → Technology Decisions → Validation → Documentation → Scaffolding → AI Context → Starter Repository. The specification and ADRs gate implementation.",
-    problemStatement: "Architecture and stack choices are ad-hoc human work whose documents drift from the code they describe.",
-    solutionApproach: [
-      "One canonical project model; every stage is a pass over it.",
-      "Planned apps: web, api, worker and a sandbox runner; a module-boundary linter and matrix CI in tools/.",
-      "Design reviewed against a working sibling codebase (CreatorOS) to re-cut priorities.",
-    ],
-    techStack: {
-      frontend: ["TypeScript"],
-      backend: ["Node.js"],
-      services: [],
-      devops: ["Turborepo", "pnpm", "gitleaks", "GitHub Actions"],
-    },
-    contribution: {
-      stats: [
-        { label: "Commits", value: "40" },
-        { label: "Share of all commits", value: "91%" },
-        { label: "Active", value: "2026" },
+      highlights: [
+        "Warnings for the default signing secret, which risked privilege escalation (#432)",
+        "CSV injection protection, tested against real payloads",
+        "Angular 12 to 16 upgrade (#423)",
+        "NestJS 8 to 10 upgrade, with repaired end-to-end tests (#402)",
+        "Typed Angular forms across the web app (#427)",
       ],
-      highlights: [],
-      source: "git log on the private repository's default branch, counting commits under the author's names and emails (40 of 44).",
-    },
-    features: [],
-    challenges: [],
-    learnings: [],
-    results: [],
-    relatedProjects: ["creator-os", "kickstart"],
-  },
-
-  decorra: {
-    id: "decorra",
-    title: "Decorra",
-    subtitle: "Event-decoration and experiences booking platform",
-    category: "Full Stack",
-    status: "In development",
-    role: "Lead Engineer",
-    client: "RapidTechPlus",
-    year: "2026",
-    period: "2026",
-    featured: false,
-    thumbnail: projectCoverPath("decorra"),
-    screenshots: [],
-    summary:
-      "Customer website, Expo mobile app, operations console and NestJS API in one monorepo, sharing a five-palette theme engine and typed domain models.",
-    overview:
-      "An original marketplace for celebration decor and experiences. Every app consumes the same design tokens and domain types (Experience, Booking, City…).",
-    problemStatement: "Web and mobile apps that define their own themes and models drift apart visually and in data shape.",
-    solutionApproach: [
-      "Five switchable palettes defined once in a themes package — CSS variables with a no-flash boot script on the web, a React context over the same tokens on mobile.",
-      "Shared domain types served by a NestJS catalog API.",
-      "Fluid clamp()-based type scale with Fraunces and Plus Jakarta Sans.",
-    ],
-    techStack: {
-      frontend: ["Next.js 16", "React 19", "Tailwind CSS v4", "Expo SDK 53", "React Native"],
-      backend: ["NestJS 11"],
-      services: [],
-      devops: ["Turborepo", "pnpm", "Husky"],
-    },
-    contribution: {
-      stats: [
-        { label: "Commits", value: "38" },
-        { label: "Share of all commits", value: "100%" },
-        { label: "Active", value: "2026" },
-      ],
-      highlights: [],
-      source: "git log on the private repository's default branch, counting commits under the author's names and emails (38 of 38).",
-    },
-    features: ["Multi-theme engine", "City selector, search and mega-nav", "Catalog of experiences, add-ons and bookings", "Operations console"],
-    challenges: [],
-    learnings: [],
-    results: [],
-    relatedProjects: ["kidzorides"],
-  },
-
-  kickstart: {
-    id: "kickstart",
-    title: "Kickstart",
-    subtitle: "CLI that scaffolds production-ready repositories",
-    category: "Developer Tools",
-    status: "Active",
-    role: "Author",
-    client: "RapidTechPlus",
-    year: "2026",
-    period: "2026",
-    featured: false,
-    thumbnail: projectCoverPath("kickstart"),
-    screenshots: [],
-    summary:
-      "npx create-kickstart — wraps official generators (create-next-app, create-vite, create-turbo, create-nx-workspace, nest new) and applies one consistent repository structure, interactively or fully by flags.",
-    overview:
-      "Framework-friendly rather than framework-specific: Kickstart delegates to official tooling, then layers on a consistent structure and optional tooling for single apps or Turborepo/Nx monorepos.",
-    problemStatement: "Every new repo starts with the same hour of generator commands and structure decisions, done slightly differently each time.",
-    solutionApproach: [
-      "Commander for flags, Inquirer for prompts — any omitted flag is asked interactively.",
-      "One generator module per scaffolding step; execa runs the official CLIs.",
-      "--dry-run prints the commands instead of running them.",
-      "Built with tsup and tested with Vitest; a single verify script is the pre-push gate.",
-    ],
-    techStack: {
-      frontend: [],
-      backend: ["Node.js", "TypeScript", "Commander", "Inquirer", "execa"],
-      services: [],
-      devops: ["tsup", "Vitest", "GitHub Actions"],
-    },
-    contribution: {
-      stats: [
-        { label: "Commits", value: "21" },
-        { label: "Share of all commits", value: "100%" },
-        { label: "Active", value: "2026" },
-      ],
-      highlights: [],
-      source: "git log on the private repository's default branch, counting commits under the author's names and emails (21 of 21).",
+      source: "GitHub contributor counts for ever-co/ever-traduora, December 2026 (53 of 1,320).",
     },
     features: [
-      "Next.js, Vite React or Angular frontends",
-      "NestJS, Express or Laravel backends",
-      "Turborepo or Nx workspaces with an optional admin app",
-      "pnpm, npm or yarn",
-      "Dry-run mode",
+      "JSON, CSV, YAML, XLIFF, Gettext, Java, Apple and Android formats",
+      "Team roles and permissions",
+      "Over-the-air delivery through a REST API",
+      "Instant search across terms and languages",
+      "Self-hosting with Docker or Kubernetes",
     ],
-    challenges: [],
+    challenges: [
+      {
+        challenge: "A translation file could carry a spreadsheet attack",
+        solution:
+          "Anyone can type a translation, and teams open the exported CSV in Excel. Exports now drop the leading characters that turn a cell into a formula, checked against payloads that try to launch programs or leak files.",
+      },
+      {
+        challenge: "Some installations never set their own secret",
+        solution:
+          "Traduora signs logins with a secret and falls back to a default that is public in its source code. The server now says so clearly when it starts, and a sample settings file shows what to fill in.",
+      },
+      {
+        challenge: "The web app was four Angular versions behind",
+        solution:
+          "Moved from version 12 to 16 in one pull request covering 34 files, with test and build settings updated to match.",
+      },
+    ],
     learnings: [],
     results: [],
-    relatedProjects: ["planix"],
+    relatedProjects: ["ever-gauzy", "ever-demand"],
   },
 
-  "nestjs-multi-orm": {
-    id: "nestjs-multi-orm",
-    title: "NestJS Multi-ORM",
-    subtitle: "TypeORM and MikroORM side by side in one NestJS app",
-    category: "Backend",
-    status: "Open source",
-    role: "Author",
-    client: "Personal",
-    year: "2024",
+  postit: {
+    id: "postit",
+    title: "PostIt",
+    subtitle: "Classified ads marketplace for Zambia",
+    category: "Full Stack",
+    status: "Live",
+    role: "Full Stack Developer",
+    client: "PostIt",
+    year: "2020",
+    period: "2019 – 2020",
     featured: false,
-    github: "https://github.com/rahul-rocket/nestjs-multi-orm",
-    thumbnail: projectCoverPath("nestjs-multi-orm"),
-    screenshots: [],
+    demo: "https://postit.co.zm",
+    thumbnail: projectCoverPath("postit"),
+    screenshots: [
+      { url: screenshotPath("postit", "home"), caption: "Home page: search by city, category or keyword" },
+      { url: screenshotPath("postit", "cities"), caption: "Browsing ads by city" },
+    ],
     summary:
-      "A NestJS module that integrates TypeORM and MikroORM so a project can use either — or both — behind a repository pattern and custom injection decorators.",
+      "A marketplace where people in Zambia buy and sell locally, from phones to farm equipment. I was its main developer, building the site, the admin panel and the API in Laravel.",
     overview:
-      "A small reference project on PostgreSQL that isolates the dual-ORM pattern into one reusable module.",
-    problemStatement: "Migrating between ORMs, or supporting both, usually forces every service to know which ORM it is talking to.",
+      "PostIt lets anyone post an ad under a category and a city, from Lusaka to Livingstone, and lets buyers search, save favourites and message the seller. Paid ad packages and featured listings support the site, and prices are shown in Zambian kwacha.",
+    problemStatement:
+      "Local buyers and sellers need to find each other by town and category, talk without publishing every contact detail, and be able to report ads that look wrong.",
     solutionApproach: [
-      "Repository pattern abstracts database operations away from the ORM.",
-      "Custom decorators inject the right repository for the configured ORM.",
-      "Independent configuration per ORM, including MikroORM migrations and soft delete.",
+      "Modelled ads, categories, cities, packages and reports in Laravel on MySQL.",
+      "Built live chat between buyers and sellers with Laravel Echo and Socket.IO.",
+      "Gave staff a Backpack admin panel for ads, users, messages, FAQs and reported posts.",
+      "Exposed the same features through a token-authenticated API with generated documentation.",
+      "Integrated Pesapal alongside PayPal for paid ad packages.",
     ],
     techStack: {
-      frontend: [],
-      backend: ["NestJS 10", "TypeScript", "TypeORM", "MikroORM", "PostgreSQL"],
-      services: [],
-      devops: ["Jest", "ESLint"],
+      frontend: ["Blade", "jQuery", "AJAX", "Bootstrap 4"],
+      backend: ["Laravel 5.8", "PHP", "MySQL", "JWT", "Socket.IO"],
+      services: ["Pesapal", "PayPal", "Social login"],
+      devops: ["Laravel Mix", "Apache", "Git"],
     },
-    features: ["Dual ORM integration", "Per-ORM configuration", "Repository pattern", "Injection decorators"],
+    contribution: {
+      stats: [
+        { label: "Commits", value: "268" },
+        { label: "Share of all commits", value: "≈ 92%" },
+        { label: "Active", value: "2019 – 2020" },
+      ],
+      highlights: [
+        "Ad posting, search and categories",
+        "Real-time chat between buyers and sellers",
+        "Social login and account management",
+        "Admin panel with roles and permissions",
+        "Ad reporting and safety tips",
+      ],
+      source: "GitHub contributor counts for the private repository, December 2026 (268 of 290).",
+    },
+    features: [
+      "Search by city, category and keyword",
+      "Favourites and real-time chat",
+      "Featured ads and paid packages",
+      "Ad reporting",
+      "API for client apps",
+    ],
     challenges: [],
     learnings: [],
     results: [],
-    relatedProjects: ["ever-gauzy", "planix"],
+    relatedProjects: ["dickson-rothschild", "ever-gauzy"],
+  },
+
+  "dickson-rothschild": {
+    id: "dickson-rothschild",
+    title: "Dickson Rothschild",
+    subtitle: "Portfolio site for a Sydney architecture practice",
+    category: "Web",
+    status: "Client website",
+    role: "Web Developer",
+    client: "Dickson Rothschild",
+    featured: false,
+    demo: "https://www.dicksonrothschild.com.au",
+    links: [{ label: "Practice profile on ArchiPro", href: "https://archipro.com.au/professional/dickson-rothschild" }],
+    thumbnail: projectCoverPath("dickson-rothschild"),
+    screenshots: [
+      { url: screenshotPath("dickson-rothschild", "home"), caption: "Home page with full-screen project photography" },
+      { url: screenshotPath("dickson-rothschild", "murrah-house"), caption: "Murrah House, in the residences section" },
+      { url: screenshotPath("dickson-rothschild", "kooindah-waters"), caption: "Kooindah Waters, in the resorts and hotels section" },
+    ],
+    summary:
+      "The website of a Sydney studio of architects, planners and urban designers. I built its admin panel and news section in custom PHP, and made the photography sharp on every screen.",
+    overview:
+      "Dickson Rothschild has worked across architecture, planning and urban design since 1993. The site groups its work by type, including multi-residential, mixed use, residences, urban design, resorts and hotels, retail and infrastructure, with pages for services, people and news. Large photographs do most of the talking, so the site is built around them.",
+    solutionApproach: [
+      "Built an admin panel for managing the site.",
+      "Added a news section.",
+      "Prepared the display for retina screens, so photographs stay sharp on every device.",
+      "Added social media posting.",
+    ],
+    techStack: {
+      frontend: ["HTML", "CSS", "jQuery", "AJAX"],
+      backend: ["PHP", "MySQL"],
+      services: [],
+      devops: ["Apache", "Git"],
+    },
+    features: [
+      "Projects grouped by type",
+      "Full-screen image galleries",
+      "Services, people and news sections",
+      "Admin panel",
+    ],
+    challenges: [],
+    learnings: [],
+    results: [],
+    relatedProjects: ["postit"],
   },
 }
 

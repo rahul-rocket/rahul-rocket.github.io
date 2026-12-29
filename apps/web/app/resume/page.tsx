@@ -116,7 +116,7 @@ export default function ResumePage() {
             ))}
           </dl>
           <p className="no-print text-sm text-muted-foreground">
-            Full list with proficiency levels:{" "}
+            Which years I used each one:{" "}
             <Link href="/skills" className="text-primary hover:underline">
               the skills page
             </Link>

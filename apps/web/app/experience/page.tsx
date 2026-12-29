@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { ExperienceSection } from '@/components/sections/experience-section'
+import { getAllProjectSlugs } from '@/lib/projects-data'
 
 export const metadata: Metadata = {
   title: 'Experience',
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export default function ExperiencePage() {
   return (
     <div className="pt-16">
-      <ExperienceSection />
+      <ExperienceSection productCount={getAllProjectSlugs().length} />
     </div>
   )
 }

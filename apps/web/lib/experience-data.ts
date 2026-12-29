@@ -1,120 +1,144 @@
-/** Work history, shared by the /experience page and the landing-page preview. */
+/** Work history, shared by the /experience, /about and /resume pages and the landing-page preview. */
 
 export interface Experience {
   id: number
   role: string
   company: string
-  companyUrl: string
+  /** Omitted for independent work, which has no company behind it. */
+  companyUrl?: string
   location: string
   duration: string
   type: string
   description: string
   responsibilities: string[]
+  /** Measured from the repositories, never estimated. */
   achievements: string[]
   technologies: string[]
   /** Tailwind gradient stops, e.g. "from-spectrum-1 to-spectrum-2". */
   color: string
 }
 
+/**
+ * Roles, dates and figures follow `projects-data` and the author's commit
+ * history on GitHub (December 2026). Private products are described but not
+ * named.
+ */
 export const experiences: Experience[] = [
   {
     id: 1,
-    role: "Senior Software Developer",
-    company: "TechVision Solutions",
-    companyUrl: "https://techvision.example.com",
+    role: "Lead Developer",
+    company: "Ever Co.",
+    companyUrl: "https://ever.co",
     location: "Ahmedabad, India",
-    duration: "Jan 2024 - Present",
-    type: "Full-time",
-    description: "Leading development of enterprise-grade web applications and mentoring a team of developers. Driving architectural decisions and implementing best practices across projects.",
+    duration: "2020 - Present",
+    type: "Open source",
+    description:
+      "Core development on Ever Gauzy, an open-source ERP, CRM and HRM platform, with contributions to Ever Teams, Ever Demand and Ever Traduora.",
     responsibilities: [
-      "Architecting and developing scalable microservices using Node.js and NestJS",
-      "Leading a team of 5 developers, conducting code reviews and mentoring sessions",
-      "Implementing CI/CD pipelines and DevOps practices for streamlined deployments",
-      "Collaborating with product managers to define technical requirements and timelines",
-      "Optimizing application performance and database queries for high-traffic systems",
+      "Building NestJS APIs and the Angular portal screens that use them",
+      "Time tracking end to end: timer, time logs, screenshots and timesheets",
+      "Writing migrations for PostgreSQL, MySQL and SQLite side by side",
+      "Supporting TypeORM and MikroORM in one data layer",
+      "Integrations with GitHub, Hubstaff, Upwork and Zapier",
     ],
     achievements: [
-      "Reduced API response time by 60% through query optimization and caching strategies",
-      "Successfully delivered 3 major product launches within tight deadlines",
-      "Implemented automated testing that increased code coverage from 45% to 85%",
-      "Mentored 2 junior developers who were promoted to mid-level positions",
+      "9,000+ commits to Ever Gauzy, about 24% of the project's history",
+      "2,000+ pull requests merged",
+      "Among the top six contributors to Ever Demand and Ever Traduora",
     ],
-    technologies: ["React", "Next.js", "Node.js", "NestJS", "PostgreSQL", "Redis", "Docker", "AWS"],
+    technologies: ["Angular", "NestJS", "TypeScript", "RxJS", "TypeORM", "MikroORM", "PostgreSQL", "MySQL", "Nx", "Docker"],
     color: "from-spectrum-1 to-spectrum-2",
   },
   {
     id: 2,
-    role: "Full Stack Developer",
-    company: "Digital Dynamics",
-    companyUrl: "https://digitaldynamics.example.com",
+    role: "Full Stack Engineer",
+    company: "RushHour",
+    companyUrl: "https://rushhourapp.com",
     location: "Ahmedabad, India",
-    duration: "Jun 2022 - Dec 2023",
-    type: "Full-time",
-    description: "Developed and maintained multiple client-facing web applications using modern JavaScript frameworks. Worked in an agile environment with cross-functional teams.",
+    duration: "2023, 2026",
+    type: "Client product",
+    description:
+      "A transport management system that runs freight from quote to paid invoice. I work on the Angular Company Portal and the .NET API behind it.",
     responsibilities: [
-      "Building responsive and performant frontend applications using React and Next.js",
-      "Designing and implementing RESTful APIs with Node.js and Express",
-      "Managing MongoDB and PostgreSQL databases with efficient schema designs",
-      "Integrating third-party services and payment gateways (Stripe, Razorpay)",
-      "Writing comprehensive unit and integration tests using Jest and Cypress",
+      "Warehouse receiving, stock, pallets and shipment labels",
+      "Hubs and manifests for freight moving between countries",
+      "Dispatch board, orders, invoicing and reports",
+      "Integrations, role permissions and company settings",
     ],
     achievements: [
-      "Built an e-commerce platform serving 50,000+ monthly active users",
-      "Migrated legacy jQuery codebase to React, improving performance by 40%",
-      "Implemented real-time features using WebSockets for live collaboration tools",
-      "Received 'Developer of the Quarter' award for exceptional contributions",
+      "1,845 commits to the Company Portal",
+      "412 commits to the ASP.NET Core API",
     ],
-    technologies: ["React", "Next.js", "TypeScript", "Node.js", "MongoDB", "PostgreSQL", "Tailwind CSS", "Vercel"],
+    technologies: ["Angular", "TypeScript", "ASP.NET Core", "C#", "Entity Framework Core", "MySQL", "SignalR"],
     color: "from-spectrum-2 to-spectrum-3",
   },
   {
     id: 3,
-    role: "Frontend Developer",
-    company: "WebCraft Studios",
-    companyUrl: "https://webcraft.example.com",
-    location: "Gandhinagar, India",
-    duration: "Aug 2020 - May 2022",
-    type: "Full-time",
-    description: "Focused on creating pixel-perfect, responsive user interfaces and improving frontend performance. Collaborated closely with designers to implement modern UI/UX patterns.",
+    role: "Full Stack Engineer",
+    company: "Independent",
+    location: "Ahmedabad, India",
+    duration: "2026",
+    type: "Product development",
+    description:
+      "SaaS products in private repositories, built as TypeScript monorepos: web app, admin, API, background workers and, for some, a mobile app.",
     responsibilities: [
-      "Developing responsive web applications using React and modern CSS frameworks",
-      "Implementing complex UI components and animations for enhanced user experience",
-      "Collaborating with UI/UX designers to translate Figma designs into code",
-      "Optimizing frontend performance through lazy loading and code splitting",
-      "Maintaining and updating existing codebases with new features and bug fixes",
+      "Next.js front ends and NestJS APIs that share typed packages",
+      "PostgreSQL schemas and migrations with Prisma",
+      "Background jobs on BullMQ and Redis",
+      "LLM features behind Anthropic and OpenAI adapters, with validated output",
+      "Subscriptions with Stripe and Razorpay",
     ],
-    achievements: [
-      "Improved Lighthouse performance score from 65 to 95 across all projects",
-      "Created a reusable component library used across 10+ client projects",
-      "Reduced page load time by 50% through optimization techniques",
-      "Successfully delivered 15+ client projects with 100% client satisfaction",
-    ],
-    technologies: ["React", "JavaScript", "SASS", "Tailwind CSS", "Redux", "Webpack", "Figma", "Git"],
+    achievements: ["3,300+ commits across five products in 2026"],
+    technologies: ["Next.js", "React", "NestJS", "TypeScript", "Prisma", "PostgreSQL", "Redis", "React Native", "Turborepo"],
     color: "from-spectrum-3 to-spectrum-1",
   },
   {
     id: 4,
-    role: "Junior Web Developer",
-    company: "StartUp Hub",
-    companyUrl: "https://startuphub.example.com",
+    role: "Full Stack Engineer",
+    company: "Robust Digital",
+    companyUrl: "https://iqinternational.org",
     location: "Ahmedabad, India",
-    duration: "Jul 2019 - Jul 2020",
-    type: "Full-time",
-    description: "Started my professional journey as a junior developer, learning industry best practices and contributing to various web development projects in a fast-paced startup environment.",
+    duration: "2025 - 2026",
+    type: "Client products",
+    description:
+      "Consumer subscription products: IQ International, PersonalityLabs and PDFily. I worked on the Next.js sites and on their Firebase and Supabase backends.",
     responsibilities: [
-      "Assisting in frontend development using HTML, CSS, JavaScript, and React",
-      "Learning and implementing responsive design principles",
-      "Participating in daily standups and sprint planning meetings",
-      "Debugging and fixing issues reported by QA team",
-      "Documenting code and maintaining technical documentation",
+      "Checkout and subscriptions with Stripe and Solidgate",
+      "Firebase Cloud Functions for payments, reports and email",
+      "Supabase accounts and row-level security for PDFily",
+      "Translations across pages, emails and prices",
     ],
     achievements: [
-      "Quickly learned React and contributed to production code within 2 months",
-      "Built an internal dashboard tool that saved 10 hours/week for the ops team",
-      "Received positive feedback from senior developers for code quality",
-      "Completed AWS Cloud Practitioner certification during tenure",
+      "2,147 commits to IQ International, about 58% of the project",
+      "494 commits to PDFily, about 42% of the 2025 application",
+      "162 commits to PersonalityLabs, about 31% of the project",
     ],
-    technologies: ["HTML5", "CSS3", "JavaScript", "React", "Bootstrap", "Git", "Firebase", "Jira"],
+    technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Firebase", "Supabase", "Stripe", "Vercel"],
     color: "from-spectrum-1 to-spectrum-2",
   },
+  {
+    id: 5,
+    role: "Full Stack Developer",
+    company: "PostIt",
+    companyUrl: "https://postit.co.zm",
+    location: "Ahmedabad, India",
+    duration: "2019 - 2020",
+    type: "Client product",
+    description: "A classified ads marketplace for Zambia, built with Laravel.",
+    responsibilities: [
+      "Building the marketplace website and its admin panel",
+      "JWT-authenticated API and live updates with Socket.IO",
+      "Payments through Pesapal and PayPal",
+    ],
+    achievements: ["268 commits, about 92% of the project"],
+    technologies: ["Laravel", "PHP", "MySQL", "jQuery", "Bootstrap", "Socket.IO"],
+    color: "from-spectrum-2 to-spectrum-3",
+  },
 ]
+
+/** The year of the earliest work listed above. */
+const FIRST_YEAR = 2019
+
+export const yearsOfExperience = new Date().getFullYear() - FIRST_YEAR
+export const teamCount = experiences.filter((experience) => experience.companyUrl).length
+export const technologyCount = new Set(experiences.flatMap((experience) => experience.technologies)).size
