@@ -19,7 +19,7 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,css}\""
   },
   "devDependencies": {
-    "@lhci/cli": "0.15.1",
+    "@lhci/cli": "0.18.0",
     "prettier": "^3.10.3",
     "turbo": "^2.11.17",
     "typescript": "^5.9.3"
