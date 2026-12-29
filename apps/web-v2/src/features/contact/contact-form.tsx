@@ -95,9 +95,9 @@ export function ContactForm({
 	endpoint?: string
 	/** The JSON variant of `endpoint`, fetched by the enhanced form. */
 	ajaxEndpoint?: string
-	/** The `mailto:` used when the endpoint fails. Built in `config/site.ts`. */
+	/** The prompt-filled `mailto:`, offered if no mail client opened. */
 	fallbackHref: string
-	/** Subject line: of the composed mail, or FormSubmit's `_subject`. */
+	/** Subject line of a message composed in the reader's own mail client. */
 	subject: string
 }) {
 	// One name for the branch, read in five places below. A bare `!endpoint`
@@ -133,6 +133,19 @@ export function ContactForm({
 		if (touched[field]) setErrors(validate(next))
 	}
 
+	/** The message as typed, ready to send from the reader's own mail client. */
+	function composedHref(): string {
+		return mailtoHref(
+			subject,
+			[
+				values.message.trim(),
+				'',
+				'—',
+				`${values.name.trim()} · ${values.email.trim()}`,
+			].join('\n'),
+		)
+	}
+
 	async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
 		event.preventDefault()
 
@@ -157,15 +170,7 @@ export function ContactForm({
 		// a honeypot hit would only mean silently refusing to open a human's mail
 		// client. The composed message is handed to the reader, who sends it.
 		if (isComposer) {
-			window.location.href = mailtoHref(
-				subject,
-				[
-					values.message.trim(),
-					'',
-					'—',
-					`${values.name.trim()} · ${values.email.trim()}`,
-				].join('\n'),
-			)
+			window.location.href = composedHref()
 			setStatus('composed')
 			statusRef.current?.focus()
 			return
@@ -259,9 +264,8 @@ export function ContactForm({
 				aria-hidden="true"
 				className="absolute left-[-9999px] h-px w-px overflow-hidden"
 			>
-				{/* `_honey` is FormSubmit's own honeypot name, so the relay also
-				    discards a filled-in submission on the no-JavaScript path,
-				    where the client-side check above never runs. */}
+				{/* The mailer checks `_honey` too, which covers the no-JavaScript
+				    path, where the client-side check above never runs. */}
 				<label htmlFor={`${fieldId}-honey`}>
 					Leave this field empty
 					<input
@@ -280,16 +284,6 @@ export function ContactForm({
 			  open unannounced has been surprised by their own contact form, and the
 			  surprise costs more trust than the convenience gained.
 			*/}
-			{/* FormSubmit's control fields. Sent with every relay submission and
-			    absent in composer mode, where nothing is posted. */}
-			{isComposer ? null : (
-				<>
-					<input type="hidden" name="_subject" value={subject} />
-					<input type="hidden" name="_template" value="table" />
-					<input type="hidden" name="_captcha" value="false" />
-				</>
-			)}
-
 			{isComposer ? (
 				<p className="max-w-reading text-sm text-text-muted">
 					There is no server behind this page, so nothing is submitted here:
@@ -365,8 +359,8 @@ export function ContactForm({
 				{status === 'failed' ? (
 					<>
 						That did not send. Nothing was lost on your side — please{' '}
-						<a href={fallbackHref}>send it by email instead</a>, and I will get
-						it.
+						<a href={composedHref()}>send it by email instead</a>, and I will
+						get it.
 					</>
 				) : null}
 			</p>
