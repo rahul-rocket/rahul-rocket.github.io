@@ -49,7 +49,7 @@ pnpm pages:serve      # assemble, then serve the whole artifact on :4318
 
 ## Deployment
 
-Both apps publish to **one** GitHub Pages site from `develop`, via
+Both apps publish to **one** GitHub Pages site from `master`, via
 [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml):
 
 | Source | URL | Output |
